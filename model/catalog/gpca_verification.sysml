@@ -6,19 +6,27 @@ package memo_examples_gpca_pump_gpca_verification {
     private import memo_examples_gpca_pump_gpca_behavior_subsystems::*;
     private import memo_examples_gpca_pump_gpca_risk::*;
     private import memo_examples_gpca_pump_gpca_behavior_modes::*;
+    private import memo_examples_gpca_pump_gpca_system::*;
+    private import memo_examples_gpca_pump_gpca_behavior_actions::*;
     private import ScalarValues::*;
     private import memo_core_dimensions::*;   // ElementStatusKind
 
 
     // ── Verification cases ──────────────────────────────────────
-    // A safety-critical function is verified when a test traces to it
+    // A safety-critical function is verified when a case traces to it
     // (CR-ONT-040), which is not the same as the requirement it satisfies being
     // verified or the module it is allocated to being tested. Each function is
     // named as a subject of the case whose acceptance criteria exercise the
-    // output its `outputDescription` describes. Acquire sensor data (FUNC-001) and
-    // Aggregate sensor status (CFUN-003) are not: no case here tests the debounced,
-    // range-checked status vector, and naming one would claim a test that
-    // does not exist.
+    // output its `outputDescription` describes.
+    verification vcSensorPassThrough : VerificationCase {
+        @MemoIdentity { :>> providedId = "VER-025"; :>> label = "Verify sensor input contract"; }
+        doc /* Compositional proof of the GPCA_HW_Sensors AGREE contract: operator commands, patient bolus requests and prescription fields reach the software unchanged, and every device constant and drug-database limit it forwards is non-negative. GPCA_SW's own assumptions (VTBI_High > 0, Empty_Reservoir > 0) are discharged against these guarantees. */
+        attribute :>> methodKind = MemoVerificationMethodKind::formalProof;
+        attribute :>> acceptanceCriteria = "AGREE proves every GPCA_HW_Sensors guarantee and the GPCA_Device composition with no counterexample";
+        attribute :>> status = ElementStatusKind::approved;
+        @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_HW_Sensors.aadl (AGREE guarantees) and GPCA_SW.aadl (assumptions)"; }
+        subject verified : Base::Anything[*] = (fnAcquireSensors, fnAcquireSensors.cfnAggregateSensorStatus, gpcaDevice.gpcaDeviceSensors);
+    }
     verification vcModeRange : VerificationCase {
         @MemoIdentity { :>> providedId = "VER-001"; :>> label = "Verify mode range"; }
         attribute :>> methodKind = MemoVerificationMethodKind::formalProof;
@@ -35,7 +43,7 @@ package memo_examples_gpca_pump_gpca_verification {
         attribute :>> status = ElementStatusKind::approved;
 
         objective { verify reqCs25; verify guaranteeLockoutPreventsBolus; verify tcBolusResponse; }
-        subject verified : Base::Anything[*] = (lockoutControl, gpcaSoftware.infusionMgr, fnEnforceLimits);
+        subject verified : Base::Anything[*] = (lockoutControl, gpcaSoftware.infusionMgr, fnEnforceLimits, fcPatientBolus.fcsBolusSense, fcPatientBolus.fcsBolusValidate, fcPatientBolus.fcsBolusCommand, fcPatientBolus.fcsBolusActuate);
     }
     verification vcSameStepAlarm : VerificationCase {
         @MemoIdentity { :>> providedId = "VER-003"; :>> label = "Verify same step alarm stop"; }
@@ -44,7 +52,7 @@ package memo_examples_gpca_pump_gpca_verification {
         attribute :>> status = ElementStatusKind::approved;
 
         objective { verify reqCs19; verify propAlarmStopsSameStep; verify guaranteeAlarmStopsSameStep; verify tcAlarmLatency; }
-        subject verified : Base::Anything[*] = (gpcaSoftware.alarm, fnMonitorAlarm);
+        subject verified : Base::Anything[*] = (gpcaSoftware.alarm, fnMonitorAlarm, fcAlarmStop.fcsAlarmSense, fcAlarmStop.fcsAlarmEvaluate, fcAlarmStop.fcsAlarmStopInfusion, infusionDeliveryFlow.evaluateAlarms);
     }
     verification vcTemporalModeSafety : VerificationCase {
         @MemoIdentity { :>> providedId = "VER-004"; :>> label = "Verify temporal mode safety"; }
@@ -115,6 +123,7 @@ package memo_examples_gpca_pump_gpca_verification {
         attribute :>> status = ElementStatusKind::approved;
 
         objective { verify reqMaxHourlyDose; }
+        subject verified : Base::Anything[*] = (infusionDeliveryFlow.enforceLimits);
     }
     verification vcPumpAccuracy : VerificationCase {
         @MemoIdentity { :>> providedId = "VER-012"; :>> label = "Verify delivery accuracy"; }
@@ -123,7 +132,7 @@ package memo_examples_gpca_pump_gpca_verification {
         attribute :>> status = ElementStatusKind::approved;
 
         objective { verify reqPumpAccuracy; }
-        subject verified : Base::Anything[*] = (fnCommandPump);
+        subject verified : Base::Anything[*] = (fnCommandPump, infusionDeliveryFlow.acquireSensors, infusionDeliveryFlow.computeFlow, infusionDeliveryFlow.actuateMotor);
     }
     verification vcAlarmLoudness : VerificationCase {
         @MemoIdentity { :>> providedId = "VER-013"; :>> label = "Verify alarm sound pressure"; }
@@ -132,7 +141,7 @@ package memo_examples_gpca_pump_gpca_verification {
         attribute :>> status = ElementStatusKind::approved;
 
         objective { verify reqCs72; verify reqAlarmLoudness; }
-        subject verified : Base::Anything[*] = (fnAnnunciate);
+        subject verified : Base::Anything[*] = (fnAnnunciate, fcAlarmStop.fcsAlarmAnnunciate);
     }
     verification vcFreeFlow : VerificationCase {
         @MemoIdentity { :>> providedId = "VER-014"; :>> label = "Verify anti free flow valve"; }
@@ -168,7 +177,7 @@ package memo_examples_gpca_pump_gpca_verification {
         attribute :>> status = ElementStatusKind::approved;
 
         objective { verify reqDrugLibraryLimits; }
-        subject verified : Base::Anything[*] = (drugLibraryControl, gpcaSoftware.config, fnValidatePrescription);
+        subject verified : Base::Anything[*] = (drugLibraryControl, gpcaSoftware.config, fnValidatePrescription, fcProgramPrescription.fcsProgramValidate);
     }
     verification vcPrescriptionConfirm : VerificationCase {
         @MemoIdentity { :>> providedId = "VER-018"; :>> label = "Verify prescription confirmation"; }
@@ -177,7 +186,7 @@ package memo_examples_gpca_pump_gpca_verification {
         attribute :>> status = ElementStatusKind::approved;
 
         objective { verify reqCs09; }
-        subject verified : Base::Anything[*] = (fnPresentStatus);
+        subject verified : Base::Anything[*] = (fnPresentStatus, fcProgramPrescription.fcsProgramConfirm);
     }
     verification vcEventLog : VerificationCase {
         @MemoIdentity { :>> providedId = "VER-019"; :>> label = "Verify event log integrity"; }
@@ -269,6 +278,14 @@ package memo_examples_gpca_pump_gpca_verification {
         attribute :>> lifecycleState = LifecycleStateKind::development;
         attribute :>> evidenceType = "verification evidence";
         attribute :>> integrityStatus = "draft";
+    }
+    part evidenceSensorPassThrough : MemoEvidence {
+        attribute :>> evidenceKind = EvidenceKind::evidence;
+        @MemoIdentity { :>> providedId = "EVD-010"; :>> label = "Sensor input contract proof"; }
+        attribute :>> lifecycleState = LifecycleStateKind::development;
+        attribute :>> evidenceType = "formal proof evidence";
+        attribute :>> integrityStatus = "draft";
+        @MemoIdentity { :>> sourceReference = "CITE-003: CriSys GPCA verification package (AGREE analysis of the AADL model)"; }
     }
     part evidenceModeRange : MemoEvidence {
         attribute :>> evidenceKind = EvidenceKind::evidence;

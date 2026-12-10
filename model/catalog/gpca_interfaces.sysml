@@ -56,7 +56,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     }
     // Wired: the three physical interfaces whose controller-side connector is
     // modelled (gpca_physical). The rest are abstract until their ends are.
-    interface pumpMotorDrive : PhysicalInterface connect portMotorDrive to pumpMotorAssembly.portFlowCommandIn {
+    interface pumpMotorDrive : PhysicalInterface connect gpcaDevice.controllerBoard.portMotorDrive to gpcaDevice.pumpMotorAssembly.portFlowCommandIn {
         @MemoIdentity { :>> providedId = "PI-002"; :>> label = "Pump motor step drive"; }
         attribute :>> interfaceKind = InterfaceKind::digitalSignal;
         attribute :>> signalingKind = SignalingKind::pulse;
@@ -69,7 +69,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
         attribute :>> nominalCurrentA = 0.5 [A];
         attribute :>> protocolSemantics = "step/dir with enable interlock";
     }
-    interface bolusButtonLine : PhysicalInterface connect bolusButton.portPendantOut to portPatientPendant {
+    interface bolusButtonLine : PhysicalInterface connect gpcaDevice.bolusButton.portPendantOut to gpcaDevice.controllerBoard.portPatientPendant {
         @MemoIdentity { :>> providedId = "PI-003"; :>> label = "Bolus button input line"; }
         attribute :>> interfaceKind = InterfaceKind::digitalSignal;
         attribute :>> signalingKind = SignalingKind::discrete;
@@ -108,7 +108,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
         assert constraint { self >= 0 [1/h] and self <= 999 [1/h] }
     }
 
-    interface occlusionAnalogLine : PhysicalInterface connect occlusionSensor.portOcclusionOut to portSensorHarness {
+    interface occlusionAnalogLine : PhysicalInterface connect gpcaDevice.occlusionSensor.portOcclusionOut to gpcaDevice.controllerBoard.portSensorHarness {
         @MemoIdentity { :>> providedId = "PI-004"; :>> label = "Occlusion pressure analog line"; }
         attribute :>> interfaceKind = InterfaceKind::analogSignal;
         attribute :>> signalingKind = SignalingKind::analog;
@@ -538,45 +538,35 @@ package memo_examples_gpca_pump_gpca_interfaces {
     }
 
     // ── MEMO functional-to-physical allocation abstractions ────
-    // These four exchanges summarize requirements-derived physical design
-    // intent. They are not the named port connections in GPCA_Device.aadl;
-    // the exact AADL feature topology is authored below and in gpca_trace.
+    // These three exchanges are the GPCA_Device.aadl port connections that
+    // carry a logical flow; the remaining device connections are flows in
+    // gpca_trace.
     //
     // Which functional exchange each one realizes is NOT written here. It is
     // the `allocate lf... to ex...` line in gpca_trace, which is the one
     // authority for the mapping.
     //
-    // Their component ends are ports: SENSOR_OUT on the sensor subsystem,
-    // which the AADL declares, and one boundary port each on the keypad,
-    // pump motor and buzzer, which the AADL does not model and this design
-    // extension declares for the exchange that needs it.
     interface exSensorVector : ComponentExchange
         connect gpcaDevice.gpcaDeviceSensors.snsSensorOut to gpcaSoftware.portSensorIn {
         @MemoIdentity { :>> providedId = "CE-001"; :>> label = "Sensor status vector exchange"; }
         attribute :>> exchangeKind = FlowKind::measurement;
-        attribute :>> timingSemantics = "immediate (same-step delivery, Communication_Properties::Timing => immediate)";
+        attribute :>> timingSemantics = "immediate";
         @MemoIdentity { :>> sourceReference = "MEMO design extension allocated from LF-001; not a GPCA_Device.aadl connection"; }
     }
-    interface exFlowCommand : ComponentExchange
-        connect gpcaSoftware.portGpcaSwOut to pumpMotorAssembly.portFlowCommandIn {
-        @MemoIdentity { :>> providedId = "CE-002"; :>> label = "Flow command exchange"; }
+    interface exSoftwareOutput : ComponentExchange
+        connect gpcaSoftware.portGpcaSwOut to gpcaDevice.gpcaActuators.actGpcaSwIn {
+        @MemoIdentity { :>> providedId = "CE-002"; :>> label = "Software output exchange"; }
+        doc /* GPCA_SW_OUT carries the whole output vector: the commanded flow rate the pump motor follows and the notification commands the annunciators sound and show. */
         attribute :>> exchangeKind = FlowKind::command;
-        attribute :>> timingSemantics = "immediate (same-step delivery, Communication_Properties::Timing => immediate)";
-        @MemoIdentity { :>> sourceReference = "MEMO design extension allocated from LF-002; not a GPCA_Device.aadl connection"; }
-    }
-    interface exAlarmAnnunciation : ComponentExchange
-        connect gpcaSoftware.portGpcaSwOut to audibleAlarm.portAlarmIn {
-        @MemoIdentity { :>> providedId = "CE-003"; :>> label = "Alarm annunciation exchange"; }
-        attribute :>> exchangeKind = FlowKind::alarm;
-        attribute :>> timingSemantics = "immediate (same-step delivery, Communication_Properties::Timing => immediate)";
-        @MemoIdentity { :>> sourceReference = "MEMO design extension allocated from LF-003; not a GPCA_Device.aadl connection"; }
+        attribute :>> timingSemantics = "immediate";
+        @MemoIdentity { :>> sourceReference = "CITE-002: GPCA_Device.aadl, connection GPCA_SW.GPCA_SW_OUT -> GPCA_HW_Actuators.GPCA_SW_IN"; }
     }
     interface exPrescriptionEntry : ComponentExchange
-        connect operatorKeypad.portPrescriptionOut to gpcaSoftware.portPresIn {
+        connect gpcaDevice.gpcaDeviceSensors.snsPresOut to gpcaSoftware.portPresIn {
         @MemoIdentity { :>> providedId = "CE-004"; :>> label = "Prescription entry exchange"; }
         attribute :>> exchangeKind = FlowKind::configuration;
-        attribute :>> timingSemantics = "immediate (same-step delivery, Communication_Properties::Timing => immediate)";
-        @MemoIdentity { :>> sourceReference = "MEMO design extension allocated from LF-004; not a GPCA_Device.aadl connection"; }
+        attribute :>> timingSemantics = "immediate";
+        @MemoIdentity { :>> sourceReference = "CITE-002: GPCA_Device.aadl, connection GPCA_HW_Sensors.PRES_OUT -> GPCA_SW.PRES_IN"; }
     }
 
     // ── GPCA_Device and hardware-subsystem ports (AADL, 1:1) ───
@@ -586,10 +576,8 @@ package memo_examples_gpca_pump_gpca_interfaces {
     // kept exact and separate from that extended physical design content.
     // ── GPCA_SW top-level ports (AADL GPCA_SW.aadl features) ────
     // ── Software-module ports (AADL GPCA_SW.Impl subcomponent features) ──
-    // These 49 were `sourcePortPath` / `targetPortPath` STRINGS until now
-    // (§13.3): "TLM.OP_CMD_IN" and the like, which nothing could follow to an
-    // element. The AADL packages declare them as real features, so they are
-    // declared as real ports here and the exchanges below reference them
+    // The AADL packages declare these as features of each subcomponent, so
+    // they are real ports here and the exchanges below reference them
     // directly. `portKind` follows the seven top-level GPCA_SW ports wherever
     // the feature name matches one of them, and otherwise the single FlowKind
     // every exchange across that feature carries — no path carried two.
@@ -623,21 +611,22 @@ package memo_examples_gpca_pump_gpca_interfaces {
         connect gpcaSoftware.tlm.portTlmTlmModeOut to gpcaSoftware.outputBus.portOutputTlmModeIn {
         @MemoIdentity { :>> providedId = "CE-103"; :>> label = "TLM_OUT_toOUTPUT"; }
         attribute :>> exchangeKind = FlowKind::status;
-        attribute :>> timingSemantics = "immediate (same-step delivery, Communication_Properties::Timing => immediate)";
+        attribute :>> timingSemantics = "immediate";
         @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (GPCA_SW.Impl)"; }
     }
     interface ceImToSysStat : ComponentExchange
         connect gpcaSoftware.infusionMgr.portImImOut to gpcaSoftware.systemStatus.portSysStatImIn {
         @MemoIdentity { :>> providedId = "CE-104"; :>> label = "IM_to_SYS_STAT"; }
         attribute :>> exchangeKind = FlowKind::status;
-        attribute :>> timingSemantics = "sampled (no timing property in source; AADL default breaks the feedback cycle)";
+        // The source sets no Timing here: the AADL default, sampled, breaks the feedback cycle.
+        attribute :>> timingSemantics = "sampled";
         @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (GPCA_SW.Impl)"; }
     }
     interface ceTlmToSysStat : ComponentExchange
         connect gpcaSoftware.tlm.portTlmTlmModeOut to gpcaSoftware.systemStatus.portSysStatTlmModeIn {
         @MemoIdentity { :>> providedId = "CE-105"; :>> label = "TLM_to_SYS_STAT"; }
         attribute :>> exchangeKind = FlowKind::status;
-        attribute :>> timingSemantics = "immediate (same-step delivery, Communication_Properties::Timing => immediate)";
+        attribute :>> timingSemantics = "immediate";
         @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (GPCA_SW.Impl)"; }
     }
     binding ceSensorToSysStat bind gpcaSoftware.portSensorIn = gpcaSoftware.systemStatus.portSysStatSensorIn {
@@ -656,35 +645,37 @@ package memo_examples_gpca_pump_gpca_interfaces {
         connect gpcaSoftware.config.portConfigConfigOut to gpcaSoftware.systemStatus.portSysStatConfigIn {
         @MemoIdentity { :>> providedId = "CE-108"; :>> label = "CONFIG_to_SYS_STAT"; }
         attribute :>> exchangeKind = FlowKind::configuration;
-        attribute :>> timingSemantics = "sampled (no timing property in source; AADL default breaks the feedback cycle)";
+        // The source sets no Timing here: the AADL default, sampled, breaks the feedback cycle.
+        attribute :>> timingSemantics = "sampled";
         @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (GPCA_SW.Impl)"; }
     }
     interface ceSysStatOutToOutput : ComponentExchange
         connect gpcaSoftware.systemStatus.portSysStatSysStatOut to gpcaSoftware.outputBus.portOutputSysStatIn {
         @MemoIdentity { :>> providedId = "CE-109"; :>> label = "SYS_STAT_OUT_toOUTPUT"; }
         attribute :>> exchangeKind = FlowKind::status;
-        attribute :>> timingSemantics = "immediate (same-step delivery, Communication_Properties::Timing => immediate)";
+        attribute :>> timingSemantics = "immediate";
         @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (GPCA_SW.Impl)"; }
     }
     interface ceImToAlarm : ComponentExchange
         connect gpcaSoftware.infusionMgr.portImImOut to gpcaSoftware.alarm.portAlarmImIn {
         @MemoIdentity { :>> providedId = "CE-110"; :>> label = "IM_to_ALARM"; }
         attribute :>> exchangeKind = FlowKind::status;
-        attribute :>> timingSemantics = "sampled (no timing property in source; AADL default breaks the feedback cycle)";
+        // The source sets no Timing here: the AADL default, sampled, breaks the feedback cycle.
+        attribute :>> timingSemantics = "sampled";
         @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (GPCA_SW.Impl)"; }
     }
     interface ceTlmToAlarm : ComponentExchange
         connect gpcaSoftware.tlm.portTlmTlmModeOut to gpcaSoftware.alarm.portAlarmTlmModeIn {
         @MemoIdentity { :>> providedId = "CE-111"; :>> label = "TLM_to_ALARM"; }
         attribute :>> exchangeKind = FlowKind::status;
-        attribute :>> timingSemantics = "immediate (same-step delivery, Communication_Properties::Timing => immediate)";
+        attribute :>> timingSemantics = "immediate";
         @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (GPCA_SW.Impl)"; }
     }
     interface ceSysMonToAlarm : ComponentExchange
         connect gpcaSoftware.systemMonitor.portSysMonSysMonOut to gpcaSoftware.alarm.portAlarmSysMonIn {
         @MemoIdentity { :>> providedId = "CE-112"; :>> label = "SYS_MON_to_ALARM"; }
         attribute :>> exchangeKind = FlowKind::status;
-        attribute :>> timingSemantics = "immediate (same-step delivery, Communication_Properties::Timing => immediate)";
+        attribute :>> timingSemantics = "immediate";
         @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (GPCA_SW.Impl)"; }
     }
     binding ceOpCmdToAlarm bind gpcaSoftware.portOpCmdIn = gpcaSoftware.alarm.portAlarmOpCmdIn {
@@ -715,28 +706,29 @@ package memo_examples_gpca_pump_gpca_interfaces {
         connect gpcaSoftware.systemStatus.portSysStatSysStatOut to gpcaSoftware.alarm.portAlarmSysStatIn {
         @MemoIdentity { :>> providedId = "CE-117"; :>> label = "SYS_STAT_to_ALARM"; }
         attribute :>> exchangeKind = FlowKind::status;
-        attribute :>> timingSemantics = "immediate (same-step delivery, Communication_Properties::Timing => immediate)";
+        attribute :>> timingSemantics = "immediate";
         @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (GPCA_SW.Impl)"; }
     }
     interface ceConfigToAlarm : ComponentExchange
         connect gpcaSoftware.config.portConfigConfigOut to gpcaSoftware.alarm.portAlarmConfigIn {
         @MemoIdentity { :>> providedId = "CE-118"; :>> label = "CONFIG_to_ALARM"; }
         attribute :>> exchangeKind = FlowKind::configuration;
-        attribute :>> timingSemantics = "sampled (no timing property in source; AADL default breaks the feedback cycle)";
+        // The source sets no Timing here: the AADL default, sampled, breaks the feedback cycle.
+        attribute :>> timingSemantics = "sampled";
         @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (GPCA_SW.Impl)"; }
     }
     interface ceAlarmOutToOutput : ComponentExchange
         connect gpcaSoftware.alarm.portAlarmAlarmOut to gpcaSoftware.outputBus.portOutputAlarmIn {
         @MemoIdentity { :>> providedId = "CE-119"; :>> label = "ALARM_OUT_toOUTPUT"; }
         attribute :>> exchangeKind = FlowKind::alarm;
-        attribute :>> timingSemantics = "immediate (same-step delivery, Communication_Properties::Timing => immediate)";
+        attribute :>> timingSemantics = "immediate";
         @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (GPCA_SW.Impl)"; }
     }
     interface ceTlmToConfig : ComponentExchange
         connect gpcaSoftware.tlm.portTlmTlmModeOut to gpcaSoftware.config.portConfigTlmModeIn {
         @MemoIdentity { :>> providedId = "CE-120"; :>> label = "TLM_to_CONFIG"; }
         attribute :>> exchangeKind = FlowKind::status;
-        attribute :>> timingSemantics = "immediate (same-step delivery, Communication_Properties::Timing => immediate)";
+        attribute :>> timingSemantics = "immediate";
         @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (GPCA_SW.Impl)"; }
     }
     binding cePresToConfig bind gpcaSoftware.portPresIn = gpcaSoftware.config.portConfigPresIn {
@@ -767,21 +759,21 @@ package memo_examples_gpca_pump_gpca_interfaces {
         connect gpcaSoftware.systemStatus.portSysStatSysStatOut to gpcaSoftware.config.portConfigSysStatIn {
         @MemoIdentity { :>> providedId = "CE-125"; :>> label = "SYS_STAT_to_CONFIG"; }
         attribute :>> exchangeKind = FlowKind::status;
-        attribute :>> timingSemantics = "immediate (same-step delivery, Communication_Properties::Timing => immediate)";
+        attribute :>> timingSemantics = "immediate";
         @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (GPCA_SW.Impl)"; }
     }
     interface ceConfigToOutput : ComponentExchange
         connect gpcaSoftware.config.portConfigConfigOut to gpcaSoftware.outputBus.portOutputConfigIn {
         @MemoIdentity { :>> providedId = "CE-126"; :>> label = "CONFIG_toOUTPUT"; }
         attribute :>> exchangeKind = FlowKind::configuration;
-        attribute :>> timingSemantics = "immediate (same-step delivery, Communication_Properties::Timing => immediate)";
+        attribute :>> timingSemantics = "immediate";
         @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (GPCA_SW.Impl)"; }
     }
     interface ceTlmToIm : ComponentExchange
         connect gpcaSoftware.tlm.portTlmTlmModeOut to gpcaSoftware.infusionMgr.portImTlmModeIn {
         @MemoIdentity { :>> providedId = "CE-127"; :>> label = "TLM_to_IM"; }
         attribute :>> exchangeKind = FlowKind::status;
-        attribute :>> timingSemantics = "immediate (same-step delivery, Communication_Properties::Timing => immediate)";
+        attribute :>> timingSemantics = "immediate";
         @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (GPCA_SW.Impl)"; }
     }
     binding ceOpCmdToIm bind gpcaSoftware.portOpCmdIn = gpcaSoftware.infusionMgr.portImOpCmdIn {
@@ -800,84 +792,84 @@ package memo_examples_gpca_pump_gpca_interfaces {
         connect gpcaSoftware.config.portConfigConfigOut to gpcaSoftware.infusionMgr.portImConfigIn {
         @MemoIdentity { :>> providedId = "CE-130"; :>> label = "CONFIG_to_IM"; }
         attribute :>> exchangeKind = FlowKind::configuration;
-        attribute :>> timingSemantics = "immediate (same-step delivery, Communication_Properties::Timing => immediate)";
+        attribute :>> timingSemantics = "immediate";
         @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (GPCA_SW.Impl)"; }
     }
     interface ceAlarmToIm : ComponentExchange
         connect gpcaSoftware.alarm.portAlarmAlarmOut to gpcaSoftware.infusionMgr.portImAlarmIn {
         @MemoIdentity { :>> providedId = "CE-131"; :>> label = "ALARM_to_IM"; }
         attribute :>> exchangeKind = FlowKind::alarm;
-        attribute :>> timingSemantics = "immediate (same-step delivery, Communication_Properties::Timing => immediate)";
+        attribute :>> timingSemantics = "immediate";
         @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (GPCA_SW.Impl)"; }
     }
     interface ceSysStatToIm : ComponentExchange
         connect gpcaSoftware.systemStatus.portSysStatSysStatOut to gpcaSoftware.infusionMgr.portImSysStatIn {
         @MemoIdentity { :>> providedId = "CE-132"; :>> label = "SYS_STAT_to_IM"; }
         attribute :>> exchangeKind = FlowKind::status;
-        attribute :>> timingSemantics = "immediate (same-step delivery, Communication_Properties::Timing => immediate)";
+        attribute :>> timingSemantics = "immediate";
         @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (GPCA_SW.Impl)"; }
     }
     interface ceImToOutput : ComponentExchange
         connect gpcaSoftware.infusionMgr.portImImOut to gpcaSoftware.outputBus.portOutputImIn {
         @MemoIdentity { :>> providedId = "CE-133"; :>> label = "IM_toOUTPUT"; }
         attribute :>> exchangeKind = FlowKind::status;
-        attribute :>> timingSemantics = "immediate (same-step delivery, Communication_Properties::Timing => immediate)";
+        attribute :>> timingSemantics = "immediate";
         @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (GPCA_SW.Impl)"; }
     }
     interface ceTlmToSysMon : ComponentExchange
         connect gpcaSoftware.tlm.portTlmTlmModeOut to gpcaSoftware.systemMonitor.portSysMonTlmModeIn {
         @MemoIdentity { :>> providedId = "CE-134"; :>> label = "TLM_to_SYS_MON"; }
         attribute :>> exchangeKind = FlowKind::status;
-        attribute :>> timingSemantics = "immediate (same-step delivery, Communication_Properties::Timing => immediate)";
+        attribute :>> timingSemantics = "immediate";
         @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (GPCA_SW.Impl)"; }
     }
     interface ceSysMonToOutput : ComponentExchange
         connect gpcaSoftware.systemMonitor.portSysMonSysMonOut to gpcaSoftware.outputBus.portOutputSysMonIn {
         @MemoIdentity { :>> providedId = "CE-135"; :>> label = "SYS_MON_toOUTPUT"; }
         attribute :>> exchangeKind = FlowKind::status;
-        attribute :>> timingSemantics = "immediate (same-step delivery, Communication_Properties::Timing => immediate)";
+        attribute :>> timingSemantics = "immediate";
         @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (GPCA_SW.Impl)"; }
     }
     interface ceTlmToLog : ComponentExchange
         connect gpcaSoftware.tlm.portTlmTlmModeOut to gpcaSoftware.logging.portLogTlmModeIn {
         @MemoIdentity { :>> providedId = "CE-136"; :>> label = "TLM_to_LOG"; }
         attribute :>> exchangeKind = FlowKind::status;
-        attribute :>> timingSemantics = "immediate (same-step delivery, Communication_Properties::Timing => immediate)";
+        attribute :>> timingSemantics = "immediate";
         @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (GPCA_SW.Impl)"; }
     }
     interface ceConfigToLog : ComponentExchange
         connect gpcaSoftware.config.portConfigConfigOut to gpcaSoftware.logging.portLogConfigIn {
         @MemoIdentity { :>> providedId = "CE-137"; :>> label = "CONFIG_to_LOG"; }
         attribute :>> exchangeKind = FlowKind::configuration;
-        attribute :>> timingSemantics = "immediate (same-step delivery, Communication_Properties::Timing => immediate)";
+        attribute :>> timingSemantics = "immediate";
         @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (GPCA_SW.Impl)"; }
     }
     interface ceAlarmToLog : ComponentExchange
         connect gpcaSoftware.alarm.portAlarmAlarmOut to gpcaSoftware.logging.portLogAlarmIn {
         @MemoIdentity { :>> providedId = "CE-138"; :>> label = "ALARM_to_LOG"; }
         attribute :>> exchangeKind = FlowKind::alarm;
-        attribute :>> timingSemantics = "immediate (same-step delivery, Communication_Properties::Timing => immediate)";
+        attribute :>> timingSemantics = "immediate";
         @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (GPCA_SW.Impl)"; }
     }
     interface ceSysStatToLog : ComponentExchange
         connect gpcaSoftware.systemStatus.portSysStatSysStatOut to gpcaSoftware.logging.portLogSysStatIn {
         @MemoIdentity { :>> providedId = "CE-139"; :>> label = "SYS_STAT_to_LOG"; }
         attribute :>> exchangeKind = FlowKind::status;
-        attribute :>> timingSemantics = "immediate (same-step delivery, Communication_Properties::Timing => immediate)";
+        attribute :>> timingSemantics = "immediate";
         @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (GPCA_SW.Impl)"; }
     }
     interface ceImToLog : ComponentExchange
         connect gpcaSoftware.infusionMgr.portImImOut to gpcaSoftware.logging.portLogImIn {
         @MemoIdentity { :>> providedId = "CE-140"; :>> label = "IM_to_LOG"; }
         attribute :>> exchangeKind = FlowKind::status;
-        attribute :>> timingSemantics = "immediate (same-step delivery, Communication_Properties::Timing => immediate)";
+        attribute :>> timingSemantics = "immediate";
         @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (GPCA_SW.Impl)"; }
     }
     interface ceLogToOutput : ComponentExchange
         connect gpcaSoftware.logging.portLogLogOut to gpcaSoftware.outputBus.portOutputLogIn {
         @MemoIdentity { :>> providedId = "CE-141"; :>> label = "LOG_toOUTPUT"; }
         attribute :>> exchangeKind = FlowKind::audit;
-        attribute :>> timingSemantics = "immediate (same-step delivery, Communication_Properties::Timing => immediate)";
+        attribute :>> timingSemantics = "immediate";
         @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (GPCA_SW.Impl)"; }
     }
     binding ceOutputToGpcaOut bind gpcaSoftware.outputBus.portOutputGpcaSwOut = gpcaSoftware.portGpcaSwOut {
@@ -942,6 +934,217 @@ package memo_examples_gpca_pump_gpca_interfaces {
         @MemoIdentity { :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), App. A.3 Text Macros"; }
     }
 
+    // ── AADL data types (DATATYPES.aadl) ─────────────────────────
+    // Each record an AADL data port carries, with its fields. The flow over
+    // each exchange is typed by the record its source port sends.
+    item def AlarmOutputs :> InterfaceItem {
+        @MemoIdentity { :>> label = "Alarm_Outputs"; :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/DATATYPES.aadl (Alarm_Outputs.Impl)"; }
+        attribute :>> itemKind = InterfaceItemKind::data;
+        attribute isAudioDisabled : Integer;
+        attribute notificationMessage : Integer;
+        attribute audioNotificationCommand : Integer;
+        attribute highestLevelAlarm : Integer;
+        attribute logMessageId : Integer;
+    }
+    item def ConfigOutputs :> InterfaceItem {
+        @MemoIdentity { :>> label = "Config_Outputs"; :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/DATATYPES.aadl (Config_Outputs.Impl)"; }
+        attribute :>> itemKind = InterfaceItemKind::data;
+        attribute patientId : Integer;
+        attribute drugName : Integer;
+        attribute drugConcentration : Integer;
+        attribute infusionTotalDuration : Integer;
+        attribute vtbiTotal : Integer;
+        attribute flowRateBasal : Integer;
+        attribute flowRateIntermittentBolus : Integer;
+        attribute durationIntermittentBolus : Integer;
+        attribute intervalIntermittentBolus : Integer;
+        attribute flowRatePatientBolus : Integer;
+        attribute durationPatientBolus : Integer;
+        attribute lockoutPeriodPatientBolus : Integer;
+        attribute maxNumberOfPatientBolus : Integer;
+        attribute flowRateKvo : Integer;
+        attribute enteredReservoirVolume : Integer;
+        attribute reservoirVolume : Integer;
+        attribute configured : Integer;
+        attribute errorMessageId : Integer;
+        attribute requestConfigType : Boolean;
+        attribute requestConfirmInfusionInitiate : Boolean;
+        attribute requestPatientDrugInfo : Boolean;
+        attribute requestInfusionInfo : Boolean;
+        attribute logMessageId : Integer;
+        attribute configTimer : Integer;
+        attribute configMode : Integer;
+    }
+    item def DeviceConfigurationInputs :> InterfaceItem {
+        @MemoIdentity { :>> label = "Device_Configuration_Inputs"; :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/DATATYPES.aadl (Device_Configuration_Inputs.Impl)"; }
+        attribute :>> itemKind = InterfaceItemKind::data;
+        attribute audioEnableDuration : Integer;
+        attribute audioLevel : Integer;
+        attribute configWarningDuration : Integer;
+        attribute emptyReservoir : Integer;
+        attribute lowReservoir : Integer;
+        attribute maxConfigDuration : Integer;
+        attribute maxDurationOverInfusion : Integer;
+        attribute maxDurationUnderInfusion : Integer;
+        attribute maxPausedDuration : Integer;
+        attribute maxIdleDuration : Integer;
+        attribute toleranceMax : Integer;
+        attribute toleranceMin : Integer;
+        attribute logInterval : Integer;
+        attribute systemTestInteval : Integer;
+        attribute maxDisplayDuration : Integer;
+        attribute maxConfirmStopDuration : Integer;
+    }
+    item def DeviceSensorInputs :> InterfaceItem {
+        @MemoIdentity { :>> label = "Device_Sensor_Inputs"; :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/DATATYPES.aadl (Device_Sensor_Inputs.Impl)"; }
+        attribute :>> itemKind = InterfaceItemKind::data;
+        attribute flowRate : Integer;
+        attribute flowRateNotStable : Boolean;
+        attribute airInLine : Boolean;
+        attribute occlusion : Boolean;
+        attribute doorOpen : Boolean;
+        attribute temp : Boolean;
+        attribute airPressure : Boolean;
+        attribute humidity : Boolean;
+        attribute batteryDepleted : Boolean;
+        attribute batteryLow : Boolean;
+        attribute batteryUnableToCharge : Boolean;
+        attribute supplyVoltage : Boolean;
+        attribute cpuInError : Boolean;
+        attribute rtcInError : Boolean;
+        attribute watchdogInterrupted : Boolean;
+        attribute memoryCorrupted : Boolean;
+        attribute log : Boolean;
+        attribute pumpTooHot : Boolean;
+        attribute pumpOverheated : Boolean;
+        attribute pumpPrimed : Boolean;
+        attribute postSuccessful : Boolean;
+    }
+    item def DrugDatabaseInputs :> InterfaceItem {
+        @MemoIdentity { :>> label = "Drug_Database_Inputs"; :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/DATATYPES.aadl (Drug_Database_Inputs.Impl)"; }
+        attribute :>> itemKind = InterfaceItemKind::data;
+        attribute knownPrescription : Boolean;
+        attribute drugName : Integer;
+        attribute drugConcentrationHigh : Integer;
+        attribute drugConcentrationLow : Integer;
+        attribute vtbiHigh : Integer;
+        attribute vtbiLow : Integer;
+        attribute intevalPatientBolus : Integer;
+        attribute numberMaxPatientBolus : Integer;
+        attribute flowRateKvo : Integer;
+        attribute flowRateHigh : Integer;
+        attribute flowRateLow : Integer;
+    }
+    item def GpcaSwOutputs :> InterfaceItem {
+        @MemoIdentity { :>> label = "GPCA_SW_Outputs"; :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/DATATYPES.aadl (GPCA_SW_Outputs.Impl)"; }
+        attribute :>> itemKind = InterfaceItemKind::data;
+        attribute requestConfirmStop : Boolean;
+        attribute currentSystemMode : Integer;
+        attribute volumeInfused : Integer;
+        attribute reservoirVolume : Integer;
+        attribute isAudioDisabled : Integer;
+        attribute notificationMessage : Integer;
+        attribute audioNotificationCommand : Integer;
+        attribute patientId : Integer;
+        attribute drugName : Integer;
+        attribute drugConcentration : Integer;
+        attribute infusionTotalDuration : Integer;
+        attribute vtbiTotal : Integer;
+        attribute flowRateBasal : Integer;
+        attribute flowRateIntermittentBolus : Integer;
+        attribute durationIntermittentBolus : Integer;
+        attribute intervalIntermittentBolus : Integer;
+        attribute flowRatePatientBolus : Integer;
+        attribute durationPatientBolus : Integer;
+        attribute lockoutPeriodPatientBolus : Integer;
+        attribute maxNumberOfPatientBolus : Integer;
+        attribute flowRateKvo : Integer;
+        attribute enteredReservoirVolume : Integer;
+        attribute configured : Integer;
+        attribute errorMessageId : Integer;
+        attribute requestConfigType : Boolean;
+        attribute requestConfirmInfusionInitiate : Boolean;
+        attribute requestPatientDrugInfo : Boolean;
+        attribute requestInfusionInfo : Boolean;
+    }
+    item def InfusionManagerOutputs :> InterfaceItem {
+        @MemoIdentity { :>> label = "Infusion_Manager_Outputs"; :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/DATATYPES.aadl (Infusion_Manager_Outputs.Impl)"; }
+        attribute :>> itemKind = InterfaceItemKind::data;
+        attribute commandedFlowRate : Integer;
+        attribute currentSystemMode : Integer;
+        attribute newInfusion : Boolean;
+        attribute logMessageId : Integer;
+        attribute actualInfusionDuration : Integer;
+    }
+    item def LogOutput :> InterfaceItem {
+        @MemoIdentity { :>> label = "Log_Output"; :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/DATATYPES.aadl (Log_Output.Impl)"; }
+        attribute :>> itemKind = InterfaceItemKind::data;
+        attribute log : Integer;
+        attribute loggingFailed : Boolean;
+    }
+    item def OperatorCommands :> InterfaceItem {
+        @MemoIdentity { :>> label = "Operator_Commands"; :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/DATATYPES.aadl (Operator_Commands.Impl)"; }
+        attribute :>> itemKind = InterfaceItemKind::data;
+        attribute systemStart : Boolean;
+        attribute systemStop : Boolean;
+        attribute infusionInitiate : Boolean;
+        attribute infusionInhibit : Boolean;
+        attribute infusionCancel : Boolean;
+        attribute dataConfig : Boolean;
+        attribute next : Boolean;
+        attribute back : Boolean;
+        attribute cancel : Boolean;
+        attribute keyboard : Boolean;
+        attribute disableAudio : Integer;
+        attribute notificationCancel : Boolean;
+        attribute configurationType : Integer;
+        attribute confirmStop : Boolean;
+    }
+    item def PatientInputs :> InterfaceItem {
+        @MemoIdentity { :>> label = "Patient_Inputs"; :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/DATATYPES.aadl (Patient_Inputs.Impl)"; }
+        attribute :>> itemKind = InterfaceItemKind::data;
+        attribute patientBolusRequest : Boolean;
+    }
+    item def PrescriptionInputs :> InterfaceItem {
+        @MemoIdentity { :>> label = "Prescription_Inputs"; :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/DATATYPES.aadl (Prescription_Inputs.Impl)"; }
+        attribute :>> itemKind = InterfaceItemKind::data;
+        attribute patientId : Integer;
+        attribute drugName : Integer;
+        attribute drugConcentration : Integer;
+        attribute vtbiTotal : Integer;
+        attribute totalDuration : Integer;
+        attribute flowRateBasal : Integer;
+        attribute flowRateIntermittentBolus : Integer;
+        attribute durationIntermittentBolus : Integer;
+        attribute intervalIntermittentBolus : Integer;
+        attribute flowRatePatientBolus : Integer;
+        attribute durationPatientBolus : Integer;
+        attribute lockoutPeriodPatientBolus : Integer;
+        attribute maxNumberOfPatientBolus : Integer;
+        attribute enteredReservoirVolume : Integer;
+    }
+    item def SystemMonitorOutput :> InterfaceItem {
+        @MemoIdentity { :>> label = "System_Monitor_Output"; :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/DATATYPES.aadl (System_Monitor_Output.Impl)"; }
+        attribute :>> itemKind = InterfaceItemKind::data;
+        attribute systemMonitorFailed : Boolean;
+    }
+    item def SystemStatusOutputs :> InterfaceItem {
+        @MemoIdentity { :>> label = "System_Status_Outputs"; :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/DATATYPES.aadl (System_Status_Outputs.Impl)"; }
+        attribute :>> itemKind = InterfaceItemKind::data;
+        attribute reservoirEmpty : Boolean;
+        attribute reservoirVolume : Integer;
+        attribute volumeInfused : Integer;
+        attribute logMessageId : Integer;
+        attribute inTherapy : Boolean;
+    }
+    item def TopLevelModeOutputs :> InterfaceItem {
+        @MemoIdentity { :>> label = "Top_Level_Mode_Outputs"; :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/DATATYPES.aadl (Top_Level_Mode_Outputs.Impl)"; }
+        attribute :>> itemKind = InterfaceItemKind::data;
+        attribute systemOn : Boolean;
+        attribute requestConfirmStop : Boolean;
+        attribute logMessageId : Integer;
+    }
+
     // ── What moves over each exchange ────────────────────────────────
     // Each interface above is the connection between two ports; the flow
     // here is what crosses it, between the same two ports, named for its
@@ -958,35 +1161,34 @@ package memo_examples_gpca_pump_gpca_interfaces {
     // the exchanges above: each is `immediate (same-step delivery)` with no
     // delay, queue or budget of its own, so the boundary port IS the inner
     // port seen from outside and nothing travels between them.
-    flow exSensorVectorFlow of InterfaceItem from gpcaDevice.gpcaDeviceSensors.snsSensorOut to gpcaSoftware.portSensorIn;
-    flow exFlowCommandFlow of InterfaceItem from gpcaSoftware.portGpcaSwOut to pumpMotorAssembly.portFlowCommandIn;
-    flow exAlarmAnnunciationFlow of InterfaceItem from gpcaSoftware.portGpcaSwOut to audibleAlarm.portAlarmIn;
-    flow exPrescriptionEntryFlow of InterfaceItem from operatorKeypad.portPrescriptionOut to gpcaSoftware.portPresIn;
-    flow ceTlmOutToOutputFlow of InterfaceItem from gpcaSoftware.tlm.portTlmTlmModeOut to gpcaSoftware.outputBus.portOutputTlmModeIn;
-    flow ceImToSysStatFlow of InterfaceItem from gpcaSoftware.infusionMgr.portImImOut to gpcaSoftware.systemStatus.portSysStatImIn;
-    flow ceTlmToSysStatFlow of InterfaceItem from gpcaSoftware.tlm.portTlmTlmModeOut to gpcaSoftware.systemStatus.portSysStatTlmModeIn;
-    flow ceConfigToSysStatFlow of InterfaceItem from gpcaSoftware.config.portConfigConfigOut to gpcaSoftware.systemStatus.portSysStatConfigIn;
-    flow ceSysStatOutToOutputFlow of InterfaceItem from gpcaSoftware.systemStatus.portSysStatSysStatOut to gpcaSoftware.outputBus.portOutputSysStatIn;
-    flow ceImToAlarmFlow of InterfaceItem from gpcaSoftware.infusionMgr.portImImOut to gpcaSoftware.alarm.portAlarmImIn;
-    flow ceTlmToAlarmFlow of InterfaceItem from gpcaSoftware.tlm.portTlmTlmModeOut to gpcaSoftware.alarm.portAlarmTlmModeIn;
-    flow ceSysMonToAlarmFlow of InterfaceItem from gpcaSoftware.systemMonitor.portSysMonSysMonOut to gpcaSoftware.alarm.portAlarmSysMonIn;
-    flow ceSysStatToAlarmFlow of InterfaceItem from gpcaSoftware.systemStatus.portSysStatSysStatOut to gpcaSoftware.alarm.portAlarmSysStatIn;
-    flow ceConfigToAlarmFlow of InterfaceItem from gpcaSoftware.config.portConfigConfigOut to gpcaSoftware.alarm.portAlarmConfigIn;
-    flow ceAlarmOutToOutputFlow of InterfaceItem from gpcaSoftware.alarm.portAlarmAlarmOut to gpcaSoftware.outputBus.portOutputAlarmIn;
-    flow ceTlmToConfigFlow of InterfaceItem from gpcaSoftware.tlm.portTlmTlmModeOut to gpcaSoftware.config.portConfigTlmModeIn;
-    flow ceSysStatToConfigFlow of InterfaceItem from gpcaSoftware.systemStatus.portSysStatSysStatOut to gpcaSoftware.config.portConfigSysStatIn;
-    flow ceConfigToOutputFlow of InterfaceItem from gpcaSoftware.config.portConfigConfigOut to gpcaSoftware.outputBus.portOutputConfigIn;
-    flow ceTlmToImFlow of InterfaceItem from gpcaSoftware.tlm.portTlmTlmModeOut to gpcaSoftware.infusionMgr.portImTlmModeIn;
-    flow ceConfigToImFlow of InterfaceItem from gpcaSoftware.config.portConfigConfigOut to gpcaSoftware.infusionMgr.portImConfigIn;
-    flow ceAlarmToImFlow of InterfaceItem from gpcaSoftware.alarm.portAlarmAlarmOut to gpcaSoftware.infusionMgr.portImAlarmIn;
-    flow ceSysStatToImFlow of InterfaceItem from gpcaSoftware.systemStatus.portSysStatSysStatOut to gpcaSoftware.infusionMgr.portImSysStatIn;
-    flow ceImToOutputFlow of InterfaceItem from gpcaSoftware.infusionMgr.portImImOut to gpcaSoftware.outputBus.portOutputImIn;
-    flow ceTlmToSysMonFlow of InterfaceItem from gpcaSoftware.tlm.portTlmTlmModeOut to gpcaSoftware.systemMonitor.portSysMonTlmModeIn;
-    flow ceSysMonToOutputFlow of InterfaceItem from gpcaSoftware.systemMonitor.portSysMonSysMonOut to gpcaSoftware.outputBus.portOutputSysMonIn;
-    flow ceTlmToLogFlow of InterfaceItem from gpcaSoftware.tlm.portTlmTlmModeOut to gpcaSoftware.logging.portLogTlmModeIn;
-    flow ceConfigToLogFlow of InterfaceItem from gpcaSoftware.config.portConfigConfigOut to gpcaSoftware.logging.portLogConfigIn;
-    flow ceAlarmToLogFlow of InterfaceItem from gpcaSoftware.alarm.portAlarmAlarmOut to gpcaSoftware.logging.portLogAlarmIn;
-    flow ceSysStatToLogFlow of InterfaceItem from gpcaSoftware.systemStatus.portSysStatSysStatOut to gpcaSoftware.logging.portLogSysStatIn;
-    flow ceImToLogFlow of InterfaceItem from gpcaSoftware.infusionMgr.portImImOut to gpcaSoftware.logging.portLogImIn;
-    flow ceLogToOutputFlow of InterfaceItem from gpcaSoftware.logging.portLogLogOut to gpcaSoftware.outputBus.portOutputLogIn;
+    flow exSensorVectorFlow of DeviceSensorInputs from gpcaDevice.gpcaDeviceSensors.snsSensorOut to gpcaSoftware.portSensorIn;
+    flow exSoftwareOutputFlow of GpcaSwOutputs from gpcaSoftware.portGpcaSwOut to gpcaDevice.gpcaActuators.actGpcaSwIn;
+    flow exPrescriptionEntryFlow of PrescriptionInputs from gpcaDevice.gpcaDeviceSensors.snsPresOut to gpcaSoftware.portPresIn;
+    flow ceTlmOutToOutputFlow of TopLevelModeOutputs from gpcaSoftware.tlm.portTlmTlmModeOut to gpcaSoftware.outputBus.portOutputTlmModeIn;
+    flow ceImToSysStatFlow of InfusionManagerOutputs from gpcaSoftware.infusionMgr.portImImOut to gpcaSoftware.systemStatus.portSysStatImIn;
+    flow ceTlmToSysStatFlow of TopLevelModeOutputs from gpcaSoftware.tlm.portTlmTlmModeOut to gpcaSoftware.systemStatus.portSysStatTlmModeIn;
+    flow ceConfigToSysStatFlow of ConfigOutputs from gpcaSoftware.config.portConfigConfigOut to gpcaSoftware.systemStatus.portSysStatConfigIn;
+    flow ceSysStatOutToOutputFlow of SystemStatusOutputs from gpcaSoftware.systemStatus.portSysStatSysStatOut to gpcaSoftware.outputBus.portOutputSysStatIn;
+    flow ceImToAlarmFlow of InfusionManagerOutputs from gpcaSoftware.infusionMgr.portImImOut to gpcaSoftware.alarm.portAlarmImIn;
+    flow ceTlmToAlarmFlow of TopLevelModeOutputs from gpcaSoftware.tlm.portTlmTlmModeOut to gpcaSoftware.alarm.portAlarmTlmModeIn;
+    flow ceSysMonToAlarmFlow of SystemMonitorOutput from gpcaSoftware.systemMonitor.portSysMonSysMonOut to gpcaSoftware.alarm.portAlarmSysMonIn;
+    flow ceSysStatToAlarmFlow of SystemStatusOutputs from gpcaSoftware.systemStatus.portSysStatSysStatOut to gpcaSoftware.alarm.portAlarmSysStatIn;
+    flow ceConfigToAlarmFlow of ConfigOutputs from gpcaSoftware.config.portConfigConfigOut to gpcaSoftware.alarm.portAlarmConfigIn;
+    flow ceAlarmOutToOutputFlow of AlarmOutputs from gpcaSoftware.alarm.portAlarmAlarmOut to gpcaSoftware.outputBus.portOutputAlarmIn;
+    flow ceTlmToConfigFlow of TopLevelModeOutputs from gpcaSoftware.tlm.portTlmTlmModeOut to gpcaSoftware.config.portConfigTlmModeIn;
+    flow ceSysStatToConfigFlow of SystemStatusOutputs from gpcaSoftware.systemStatus.portSysStatSysStatOut to gpcaSoftware.config.portConfigSysStatIn;
+    flow ceConfigToOutputFlow of ConfigOutputs from gpcaSoftware.config.portConfigConfigOut to gpcaSoftware.outputBus.portOutputConfigIn;
+    flow ceTlmToImFlow of TopLevelModeOutputs from gpcaSoftware.tlm.portTlmTlmModeOut to gpcaSoftware.infusionMgr.portImTlmModeIn;
+    flow ceConfigToImFlow of ConfigOutputs from gpcaSoftware.config.portConfigConfigOut to gpcaSoftware.infusionMgr.portImConfigIn;
+    flow ceAlarmToImFlow of AlarmOutputs from gpcaSoftware.alarm.portAlarmAlarmOut to gpcaSoftware.infusionMgr.portImAlarmIn;
+    flow ceSysStatToImFlow of SystemStatusOutputs from gpcaSoftware.systemStatus.portSysStatSysStatOut to gpcaSoftware.infusionMgr.portImSysStatIn;
+    flow ceImToOutputFlow of InfusionManagerOutputs from gpcaSoftware.infusionMgr.portImImOut to gpcaSoftware.outputBus.portOutputImIn;
+    flow ceTlmToSysMonFlow of TopLevelModeOutputs from gpcaSoftware.tlm.portTlmTlmModeOut to gpcaSoftware.systemMonitor.portSysMonTlmModeIn;
+    flow ceSysMonToOutputFlow of SystemMonitorOutput from gpcaSoftware.systemMonitor.portSysMonSysMonOut to gpcaSoftware.outputBus.portOutputSysMonIn;
+    flow ceTlmToLogFlow of TopLevelModeOutputs from gpcaSoftware.tlm.portTlmTlmModeOut to gpcaSoftware.logging.portLogTlmModeIn;
+    flow ceConfigToLogFlow of ConfigOutputs from gpcaSoftware.config.portConfigConfigOut to gpcaSoftware.logging.portLogConfigIn;
+    flow ceAlarmToLogFlow of AlarmOutputs from gpcaSoftware.alarm.portAlarmAlarmOut to gpcaSoftware.logging.portLogAlarmIn;
+    flow ceSysStatToLogFlow of SystemStatusOutputs from gpcaSoftware.systemStatus.portSysStatSysStatOut to gpcaSoftware.logging.portLogSysStatIn;
+    flow ceImToLogFlow of InfusionManagerOutputs from gpcaSoftware.infusionMgr.portImImOut to gpcaSoftware.logging.portLogImIn;
+    flow ceLogToOutputFlow of LogOutput from gpcaSoftware.logging.portLogLogOut to gpcaSoftware.outputBus.portOutputLogIn;
 }

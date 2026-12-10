@@ -64,9 +64,16 @@ package memo_examples_gpca_pump_gpca_risk {
     part citeCriSysSoftwareBehavior : Citation {
         @MemoIdentity { :>> providedId = "CITE-009"; :>> label = "CriSys GPCA software behavior model"; }
         attribute :>> source = "PCA Pump Software Model (Simulink/Stateflow) — University of Minnesota CriSys";
-        attribute :>> section = "Infusion Pump Software Model Stateflow chart";
+        attribute :>> section = "Stateflow chart, and its help file (SoftwareModelHelpFile, Figs 3.1-3.7: top level, alarms, configuration, infusion manager, log)";
         attribute :>> uri = "https://crisys.cs.umn.edu/downloads/gpca/PCA_Pump_SoftwareModel.mdl";
         attribute :>> year = "undated";
+    }
+    part citeGipUi : Citation {
+        @MemoIdentity { :>> providedId = "CITE-010"; :>> label = "GIP-UI number entry hazards"; }
+        attribute :>> source = "A Generic User Interface Architecture for Analyzing Use Hazards in Infusion Pump Software — Masci, Zhang, Jones, Thimbleby, Curzon; Medical Cyber Physical Systems workshop (MCPS 2014), OpenAccess Series in Informatics, pp. 1-14";
+        attribute :>> section = "§4 hazard analysis of number entry: select, edit, submit; serial and incremental entry widgets; Table 1 use errors leading to over- and under-infusion";
+        attribute :>> uri = "https://doi.org/10.4230/OASIcs.MCPS.2014.1";
+        attribute :>> year = "2014";
     }
 
     // ── Shared risk matrix ───────────────────────────────────────────

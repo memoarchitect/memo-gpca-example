@@ -67,7 +67,7 @@ package memo_examples_gpca_pump_gpca_behavior_actions {
     allocate infusionDeliveryFlow.evaluateAlarms to gpcaSoftware.alarm;
     allocate infusionDeliveryFlow.enforceLimits to gpcaSoftware.infusionMgr;
     allocate infusionDeliveryFlow.computeFlow to gpcaSoftware.infusionMgr;
-    allocate infusionDeliveryFlow.actuateMotor to pumpMotorAssembly;
+    allocate infusionDeliveryFlow.actuateMotor to gpcaDevice.pumpMotorAssembly;
     allocate infusionDeliveryFlow.logEvent to gpcaSoftware.logging;
 
     // ── Functional decomposition and component allocation ───────
@@ -77,7 +77,7 @@ package memo_examples_gpca_pump_gpca_behavior_actions {
     // for the aggregated vector — native nesting in gpca_behavior_subsystems.
     // AllocatedTo carries the ownership, a different statement from
     // containment, which is what CR-ONT-075 keeps apart.
-    allocate fnAcquireSensors.cfnMeasureFlowRate to flowSensor;
-    allocate fnAcquireSensors.cfnDetectAirInLine to airInLineSensor;
+    allocate fnAcquireSensors.cfnMeasureFlowRate to gpcaDevice.flowSensor;
+    allocate fnAcquireSensors.cfnDetectAirInLine to gpcaDevice.airInLineSensor;
     allocate fnAcquireSensors.cfnAggregateSensorStatus to gpcaDevice.gpcaDeviceSensors;
 }

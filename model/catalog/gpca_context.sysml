@@ -39,8 +39,8 @@ package memo_examples_gpca_pump_gpca_context {
         attribute :>> jurisdiction = "generic (FDA/EU reference model)";
         attribute :>> connectedUse = true;
     }
-    // UC-002 (intra-hospital transport) removed: CriSys §2.4 states the
-    // system is used in a fixed location and is not ambulatory.
+    // No transport use case: CriSys §2.4 states the system is used in a fixed
+    // location and is not ambulatory.
 
     // ── Actors ──────────────────────────────────────────────────
     part actorPatient : User {
@@ -89,7 +89,7 @@ package memo_examples_gpca_pump_gpca_context {
         attribute :>> severity = SeverityKind::catastrophic;
         attribute :>> rootCauseType = "decimal-point / unit entry slip during prescription programming";
         doc /* Clinician enters a basal rate or bolus volume an order of magnitude off (e.g. mg vs mL, misplaced decimal). */
-        @MemoIdentity { :>> sourceReference = "CITE-004: GIP Hazard Analysis v1.0 (2009), §2.4.8 Use Hazards (incorrect dose settings)"; }
+        @MemoIdentity { :>> sourceReference = "CITE-004: GIP Hazard Analysis v1.0 (2009), §2.4.8 Use Hazards (incorrect dose settings); CITE-010: GIP-UI (2014), §4 number entry"; }
     }
     part ueBolusByProxy : UseError {
         @MemoIdentity { :>> providedId = "UE-002"; :>> label = "PCAByProxy"; }
@@ -113,9 +113,7 @@ package memo_examples_gpca_pump_gpca_context {
         doc /* Clinician silences an alarm and does not return to resolve the underlying condition (e.g. occlusion), interrupting therapy. */
         @MemoIdentity { :>> sourceReference = "CITE-004: GIP Hazard Analysis v1.0 (2009), §2.4.8 Use Hazards (attentional/memory failure)"; }
     }
-    // Which task each use error is committed during (IEC 62366-1). This was
-    // a `taskReference` string naming the task by id and title; nothing could
-    // follow it, and CommitsUseError is what the ontology declares for it.
+    // Which task each use error is committed during (IEC 62366-1).
     connection : CommitsUseError connect oaProgram to ueMisprogrammedRate;
     connection : CommitsUseError connect oaRequestBolus to ueBolusByProxy;
     connection : CommitsUseError connect oaLoadReservoir to ueWrongDrugLoaded;

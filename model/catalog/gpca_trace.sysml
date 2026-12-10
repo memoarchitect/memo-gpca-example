@@ -53,7 +53,7 @@ package memo_examples_gpca_pump_gpca_trace {
     connection : AppliesInContext connect hospitalWardContext to entityHospital;
 
     // Actor participation (use case view): native `actor`, nested in
-    // ucDeliverPcaTherapy's own body in gpca_operational.sysml (R10-S6).
+    // ucDeliverPcaTherapy's own body in gpca_operational.sysml.
 
     // ── Operational thread (therapy lifecycle) ──────────────────
     first oaPrescribe then oaLoadReservoir;
@@ -65,12 +65,9 @@ package memo_examples_gpca_pump_gpca_trace {
     connection : DerivesFrom connect oaRespondAlarm to reqCs59;
 
     // ── Functional chains ───────────────────────────────────────
-    // fcPatientBolus/fcAlarmStop already name every one of these functions:
-    // each step subsets the function it performs (`action fcsBolusSense :>
-    // fnAcquireSensors`) in gpca_system.sysml — InvolvesFunction was a
-    // flattened restatement of that, not new information.
-    // fcStartup declares no steps, so its two functions are native `perform`
-    // statements directly on fcStartup in gpca_system.sysml instead.
+    // Each chain step subsets the function it performs (`action fcsBolusSense :>
+    // fnAcquireSensors`) in gpca_system.sysml; fcStartup declares no steps, so
+    // its functions are native `perform` statements on fcStartup.
     #refinement dependency fcPatientBolus to ssBolusDuringBasal;
     #refinement dependency fcAlarmStop to ssAlarmPause;
 
@@ -235,7 +232,7 @@ package memo_examples_gpca_pump_gpca_trace {
 
 
     // CriSys REQ-CS allocation to the UMN software subsystems
-    // (coarse; refined against the AADL architecture in GR.04).
+    // (coarse, against the AADL architecture).
     // Mode control -> TLM; flow production -> Infusion_Manager;
     // notifications -> Alarm; data configuration -> Config;
     // logs -> Logging; enclosure non-behavioral -> DeviceEnclosure.
@@ -323,13 +320,13 @@ package memo_examples_gpca_pump_gpca_trace {
     allocate fnPresentStatus to gpcaSoftware.outputBus;
     allocate fnValidatePrescription to gpcaSoftware.config;
     allocate fnMonitorAlarm to gpcaSoftware.alarm;
-    allocate fnAnnunciate to audibleAlarm;
+    allocate fnAnnunciate to gpcaDevice.audibleAlarm;
     allocate fnManageInfusion to gpcaSoftware.infusionMgr;
     allocate fnEnforceLimits to gpcaSoftware.infusionMgr;
-    allocate fnCommandPump to pumpMotorAssembly;
+    allocate fnCommandPump to gpcaDevice.pumpMotorAssembly;
     allocate fnLogEvents to gpcaSoftware.logging;
     allocate fnManagePower to gpcaSoftware.systemMonitor;
-    allocate fnPresentStatus to operatorDisplay;
+    allocate fnPresentStatus to gpcaDevice.operatorDisplay;
     allocate fnSelfTest to gpcaSoftware.systemMonitor;
     // ── Deployment, hosting, and interface realization ──────────
     // Software reaches the hardware as a built image on the processor that
@@ -346,83 +343,33 @@ package memo_examples_gpca_pump_gpca_trace {
     allocation : BuildsInto allocate gpcaSoftware.logging to gpcaFirmwareImage;
     allocation : BuildsInto allocate gpcaSoftware.infusionMgr to gpcaFirmwareImage;
     allocation : BuildsInto allocate gpcaSoftware.systemMonitor to gpcaFirmwareImage;
+    allocation : BuildsInto allocate gpcaSoftware.systemStatus to gpcaFirmwareImage;
+    allocation : BuildsInto allocate gpcaSoftware.outputBus to gpcaFirmwareImage;
     allocation gpcaSoftwareDeployment : DeploysTo allocate gpcaFirmwareImage to mainController {
         attribute :>> deploymentKind = DeploymentKind::embedded;
     }
-    allocation : HostedBy allocate mainController to controllerBoard;
+    allocation : HostedBy allocate mainController to gpcaDevice.controllerBoard;
     #refinement dependency sensorInputInterface to hwSoftwareBus;
     #refinement dependency actuatorCommandInterface to pumpMotorDrive;
     // --8<-- [end:deployment]
-    connection : BindsToInterface connect portPatientPendant to bolusButtonLine;
-    connection : BindsToInterface connect portMotorDrive to pumpMotorDrive;
-    connection : BindsToInterface connect portSensorHarness to occlusionAnalogLine;
+    connection : BindsToInterface connect gpcaDevice.controllerBoard.portPatientPendant to bolusButtonLine;
+    connection : BindsToInterface connect gpcaDevice.controllerBoard.portMotorDrive to pumpMotorDrive;
+    connection : BindsToInterface connect gpcaDevice.controllerBoard.portSensorHarness to occlusionAnalogLine;
     allocate lfSensorAcquisition to exSensorVector;
-    allocate lfFlowCommand to exFlowCommand;
-    allocate lfAlarmSignal to exAlarmAnnunciation;
+    allocate lfFlowCommand to exSoftwareOutput;
+    allocate lfAlarmSignal to exSoftwareOutput;
     allocate lfPrescriptionEntry to exPrescriptionEntry;
-    // ── Fig 4.1 mode hierarchy (CriSys §4.1) ────────────────────
-
-    // ── GPCA_SW.Impl connection topology (AADL; CE-101..142) ─────
-    // The COMPONENT-granularity half of the 42 GPCA_SW.Impl port
-    // connections; immediate semantics per connection are carried on
-    // the CE-1xx elements.
-    //
-    // Only the 27 subcomponent-to-subcomponent edges live here. AADL's
-    // other 15 are DELEGATIONS between GPCA_SW's own boundary port and
-    // a subcomponent, and a delegation has no component-granularity
-    // spelling: writing it `portOpCmdIn -> tlm` mixes a port end with a
-    // component end, and SysML v2 rejects it because a boundary port
-    // reads as a sink from outside its part. All 15 are already
-    // recorded exactly, at port granularity, as `bind` statements in
-    // gpca_interfaces.sysml — so nothing is lost by not restating them
-    // here in a granularity that cannot express them.
-    flow tlmToOutputBus from gpcaSoftware.tlm to gpcaSoftware.outputBus;
-    flow infusionMgrToSystemStatus from gpcaSoftware.infusionMgr to gpcaSoftware.systemStatus;
-    flow tlmToSystemStatus from gpcaSoftware.tlm to gpcaSoftware.systemStatus;
-    flow configToSystemStatus from gpcaSoftware.config to gpcaSoftware.systemStatus;
-    flow systemStatusToOutputBus from gpcaSoftware.systemStatus to gpcaSoftware.outputBus;
-    flow infusionMgrToAlarm from gpcaSoftware.infusionMgr to gpcaSoftware.alarm;
-    flow tlmToAlarm from gpcaSoftware.tlm to gpcaSoftware.alarm;
-    flow systemMonitorToAlarm from gpcaSoftware.systemMonitor to gpcaSoftware.alarm;
-    flow systemStatusToAlarm from gpcaSoftware.systemStatus to gpcaSoftware.alarm;
-    flow configToAlarm from gpcaSoftware.config to gpcaSoftware.alarm;
-    flow alarmToOutputBus from gpcaSoftware.alarm to gpcaSoftware.outputBus;
-    flow tlmToConfig from gpcaSoftware.tlm to gpcaSoftware.config;
-    flow systemStatusToConfig from gpcaSoftware.systemStatus to gpcaSoftware.config;
-    flow configToOutputBus from gpcaSoftware.config to gpcaSoftware.outputBus;
-    flow tlmToInfusionMgr from gpcaSoftware.tlm to gpcaSoftware.infusionMgr;
-    flow configToInfusionMgr from gpcaSoftware.config to gpcaSoftware.infusionMgr;
-    flow alarmToInfusionMgr from gpcaSoftware.alarm to gpcaSoftware.infusionMgr;
-    flow systemStatusToInfusionMgr from gpcaSoftware.systemStatus to gpcaSoftware.infusionMgr;
-    flow infusionMgrToOutputBus from gpcaSoftware.infusionMgr to gpcaSoftware.outputBus;
-    flow tlmToSystemMonitor from gpcaSoftware.tlm to gpcaSoftware.systemMonitor;
-    flow systemMonitorToOutputBus from gpcaSoftware.systemMonitor to gpcaSoftware.outputBus;
-    flow tlmToLogging from gpcaSoftware.tlm to gpcaSoftware.logging;
-    flow configToLogging from gpcaSoftware.config to gpcaSoftware.logging;
-    flow alarmToLogging from gpcaSoftware.alarm to gpcaSoftware.logging;
-    flow systemStatusToLogging from gpcaSoftware.systemStatus to gpcaSoftware.logging;
-    flow infusionMgrToLogging from gpcaSoftware.infusionMgr to gpcaSoftware.logging;
-    flow loggingToOutputBus from gpcaSoftware.logging to gpcaSoftware.outputBus;
-
-    // ── GPCA_SW boundary features (AADL GPCA_SW.aadl; CITE-002) ──
-    // The seven top-level ports are features of GPCA_Software, so
-    // interconnection views pin them on the software boundary. Each software
-    // module owns the AADL features it declares, natively: the ports are
-    // nested in the module's own body in gpca_architecture.sysml, not wired
-    // here with a separate relationship.
-
-    // ── GPCA_Device.Impl connections (GPCA_Device.aadl, 1:1) ──
+    // ── GPCA_Device.Impl connections (GPCA_Device.aadl) ──
+    // SENSOR_OUT, PRES_OUT and GPCA_SW_OUT are the exchanges CE-001, CE-004
+    // and CE-002 in gpca_interfaces; the rest are here.
     bind gpcaDevice.devOpCmdIn = gpcaDevice.gpcaDeviceSensors.snsOpCmdIn;
     bind gpcaDevice.devDbIn = gpcaDevice.gpcaDeviceSensors.snsDbIn;
     bind gpcaDevice.devPresIn = gpcaDevice.gpcaDeviceSensors.snsPresIn;
     bind gpcaDevice.devPatientIn = gpcaDevice.gpcaDeviceSensors.snsPatientIn;
     flow snsOpCmdOutToPortOpCmdIn from gpcaDevice.gpcaDeviceSensors.snsOpCmdOut to gpcaSoftware.portOpCmdIn;
-    flow snsPresOutToPortPresIn from gpcaDevice.gpcaDeviceSensors.snsPresOut to gpcaSoftware.portPresIn;
     flow snsPatientOutToPortPatientIn from gpcaDevice.gpcaDeviceSensors.snsPatientOut to gpcaSoftware.portPatientIn;
-    flow snsSensorOutToPortSensorIn from gpcaDevice.gpcaDeviceSensors.snsSensorOut to gpcaSoftware.portSensorIn;
     flow snsConstOutToPortConstIn from gpcaDevice.gpcaDeviceSensors.snsConstOut to gpcaSoftware.portConstIn;
     flow snsDbOutToPortDbIn from gpcaDevice.gpcaDeviceSensors.snsDbOut to gpcaSoftware.portDbIn;
-    flow portGpcaSwOutToActGpcaSwIn from gpcaSoftware.portGpcaSwOut to gpcaDevice.gpcaActuators.actGpcaSwIn;
     bind gpcaDevice.gpcaActuators.actGpcaOut = gpcaDevice.devGpcaOut;
 
     // ── Risk chains (ISO 14971, GIIP causal-tree structure) ─────
@@ -545,12 +492,12 @@ package memo_examples_gpca_pump_gpca_trace {
     connection : Causes connect ueAlarmDisregard to seqOcclusion { attribute :>> causeKind = CauseKind::useErrorLeadsToHazard; }
 
     // ── FMEA and fault tree integration ─────────────────────────
-    dependency from pumpMotorAssembly to fmeaDelivery;
-    connection : HasFailureMode connect pumpMotorAssembly to fmMotorRunaway;
-    connection : HasFailureMode connect airInLineSensor to fmAirSensorSilent;
-    connection : HasFailureMode connect occlusionSensor to fmOcclusionDrift;
-    connection : HasFailureMode connect bolusButton to fmStuckBolusButton;
-    connection : HasFailureMode connect batteryPack to fmBatteryEarlyDepletion;
+    dependency from gpcaDevice::pumpMotorAssembly to fmeaDelivery;
+    connection : HasFailureMode connect gpcaDevice.pumpMotorAssembly to fmMotorRunaway;
+    connection : HasFailureMode connect gpcaDevice.airInLineSensor to fmAirSensorSilent;
+    connection : HasFailureMode connect gpcaDevice.occlusionSensor to fmOcclusionDrift;
+    connection : HasFailureMode connect gpcaDevice.bolusButton to fmStuckBolusButton;
+    connection : HasFailureMode connect gpcaDevice.batteryPack to fmBatteryEarlyDepletion;
     connection : Causes connect fmMotorRunaway to feOverdose { attribute :>> causeKind = CauseKind::failureCausesEffect; }
     connection : Causes connect fmStuckBolusButton to feOverdose { attribute :>> causeKind = CauseKind::failureCausesEffect; }
     connection : Causes connect fmAirSensorSilent to feAirDelivered { attribute :>> causeKind = CauseKind::failureCausesEffect; }
@@ -576,8 +523,8 @@ package memo_examples_gpca_pump_gpca_trace {
     connection : InputToGate connect ftgBolusAnd to ftgOverdoseOr;
     connection : ProducesEvent connect ftgOverdoseOr to fteOverdoseTop;
     connection : Causes connect fteOverdoseTop to overdoseHazard { attribute :>> causeKind = CauseKind::leadsToHazard; }
-    connection : Causes connect pumpMotorAssembly to fteMotorRunaway { attribute :>> causeKind = CauseKind::originatesFrom; }
-    connection : Causes connect bolusButton to fteStuckButtonUndetected { attribute :>> causeKind = CauseKind::originatesFrom; }
+    connection : Causes connect gpcaDevice.pumpMotorAssembly to fteMotorRunaway { attribute :>> causeKind = CauseKind::originatesFrom; }
+    connection : Causes connect gpcaDevice.bolusButton to fteStuckButtonUndetected { attribute :>> causeKind = CauseKind::originatesFrom; }
     connection : ContainsEvent connect mcsMotorPath to fteMotorRunaway;
     connection : ContainsEvent connect mcsMotorPath to fteCrossCheckFails;
     connection : ContainsEvent connect mcsBolusPath to fteLockoutFault;
@@ -651,9 +598,10 @@ package memo_examples_gpca_pump_gpca_trace {
     connection : TestedByUsability connect ueWrongDrugLoaded to valSummativeUsability;
     connection : TestedByUsability connect ueAlarmDisregard to valSummativeUsability;
     connection : TestedByUsability connect oaProgram to valSummativeUsability;
-    // VAL-002's acceptance criteria name UE-001..UE-004, and each of those is
-    // committed during one task (CommitsUseError, gpca_context). Only the
-    // programming task was linked; the other three are the same evaluation.
+    connection : TestedByUsability connect oaStartTherapy to valSummativeUsability;
+    connection : TestedByUsability connect oaPrescribe to valSimulatedWard;
+    // VAL-002's acceptance criteria name UE-001..UE-004; each is committed
+    // during one task (CommitsUseError, gpca_context), so each task is tested.
     connection : TestedByUsability connect oaRequestBolus to valSummativeUsability;
     connection : TestedByUsability connect oaLoadReservoir to valSummativeUsability;
     connection : TestedByUsability connect oaRespondAlarm to valSummativeUsability;
@@ -661,6 +609,7 @@ package memo_examples_gpca_pump_gpca_trace {
     // ── Evidence production and document inclusion ──────────────
     connection : ProducesEvidence connect vcLockout to evidenceLockout;
     connection : ProducesEvidence connect vcModeRange to evidenceModeRange;
+    connection : ProducesEvidence connect vcSensorPassThrough to evidenceSensorPassThrough;
     connection : ProducesEvidence connect vcSameStepAlarm to evidenceSameStepAlarm;
     connection : ProducesEvidence connect vcTemporalModeSafety to evidenceTemporalModeSafety;
     connection : ProducesEvidence connect vcAirInLine to evidenceSafetyAlarmSuite;

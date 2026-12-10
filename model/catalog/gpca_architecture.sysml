@@ -66,6 +66,37 @@ package memo_examples_gpca_pump_gpca_architecture {
     allocation deviceRealizesPump : RealizedBy allocate gpcaPump to gpcaDevice;
     allocation softwareRealizesPump : RealizedBy allocate gpcaPump to gpcaSoftware;
 
+    // Which logical component each built item carries, read from the logical
+    // component's responsibility. The controller board hosts both the therapy
+    // and the monitoring software, so it realizes both.
+    allocation : RealizedBy allocate gpcaPump.lcTherapyControl to gpcaSoftware.tlm;
+    allocation : RealizedBy allocate gpcaPump.lcTherapyControl to gpcaSoftware.infusionMgr;
+    allocation : RealizedBy allocate gpcaPump.lcTherapyControl to gpcaSoftware.config;
+    allocation : RealizedBy allocate gpcaPump.lcTherapyControl to gpcaSoftware.systemStatus;
+    allocation : RealizedBy allocate gpcaPump.lcTherapyControl to gpcaDevice.controllerBoard;
+    allocation : RealizedBy allocate gpcaPump.lcTherapyControl to memo_examples_gpca_pump_gpca_physical::mainController.mainControllerFlash;
+    allocation : RealizedBy allocate gpcaPump.lcSafetyMonitoring to gpcaSoftware.alarm;
+    allocation : RealizedBy allocate gpcaPump.lcSafetyMonitoring to gpcaSoftware.systemMonitor;
+    allocation : RealizedBy allocate gpcaPump.lcSafetyMonitoring to gpcaSoftware.logging;
+    allocation : RealizedBy allocate gpcaPump.lcSafetyMonitoring to gpcaDevice.gpcaDeviceSensors;
+    allocation : RealizedBy allocate gpcaPump.lcSafetyMonitoring to gpcaDevice.controllerBoard;
+    allocation : RealizedBy allocate gpcaPump.lcOperatorInterface to gpcaSoftware.outputBus;
+    allocation : RealizedBy allocate gpcaPump.lcOperatorInterface to gpcaDevice.gpcaActuators;
+    allocation : RealizedBy allocate gpcaPump.lcOperatorInterface to gpcaDevice.operatorKeypad;
+    allocation : RealizedBy allocate gpcaPump.lcOperatorInterface to gpcaDevice.bolusButton;
+    allocation : RealizedBy allocate gpcaPump.lcOperatorInterface to gpcaDevice.operatorDisplay;
+    allocation : RealizedBy allocate gpcaPump.lcOperatorInterface to gpcaDevice.audibleAlarm;
+    allocation : RealizedBy allocate gpcaPump.lcDrugDelivery to gpcaDevice.pumpMotorAssembly;
+    allocation : RealizedBy allocate gpcaPump.lcDrugDelivery to gpcaDevice.antiFreeFlowValve;
+    allocation : RealizedBy allocate gpcaPump.lcDrugDelivery to gpcaDevice.airInLineSensor;
+    allocation : RealizedBy allocate gpcaPump.lcDrugDelivery to gpcaDevice.occlusionSensor;
+    allocation : RealizedBy allocate gpcaPump.lcDrugDelivery to gpcaDevice.reservoirSensor;
+    allocation : RealizedBy allocate gpcaPump.lcDrugDelivery to gpcaDevice.doorSensor;
+    allocation : RealizedBy allocate gpcaPump.lcDrugDelivery to gpcaDevice.flowSensor;
+    allocation : RealizedBy allocate gpcaPump.lcDrugDelivery to gpcaDevice.enclosure;
+    allocation : RealizedBy allocate gpcaPump.lcPowerSubsystem to gpcaDevice.batteryPack;
+    allocation : RealizedBy allocate gpcaPump.lcPowerSubsystem to gpcaDevice.powerSupply;
+
     // ── Device (UMN AADL architectural model) ───────────────────
     // The AADL top-level `GPCA_Device` system. GPCA_Device.Impl declares only
     // GPCA_HW_Sensors, GPCA_SW, and GPCA_HW_Actuators as subcomponents; the two
@@ -75,7 +106,6 @@ package memo_examples_gpca_pump_gpca_architecture {
         @MemoIdentity { :>> providedId = "HW-000"; }
         attribute :>> responsibility = "AADL device boundary containing the sensor and actuator wrappers; the GPCA software is deployed onto it.";
         attribute :>> safetyRole = "device boundary carrying the intended use and the risk-control architecture";
-        attribute :>> partNumber = "GPCA-DEV-001";
 
         in port devOpCmdIn : PhysicalPort { @MemoIdentity { :>> providedId = "PORT-DEV-01"; :>> label = "OP_CMD_IN"; } @MemoIdentity { :>> sourceReference = "CITE-002: GPCA_Device.aadl"; } }
         in port devDbIn : PhysicalPort { @MemoIdentity { :>> providedId = "PORT-DEV-02"; :>> label = "DB_IN"; } @MemoIdentity { :>> sourceReference = "CITE-002: GPCA_Device.aadl"; } }
@@ -108,6 +138,102 @@ package memo_examples_gpca_pump_gpca_architecture {
             in port actGpcaSwIn : PhysicalPort { @MemoIdentity { :>> providedId = "PORT-ACT-01"; :>> label = "GPCA_SW_IN"; } @MemoIdentity { :>> sourceReference = "CITE-002: GPCA_HW_Actuators.aadl"; } }
             out port actGpcaOut : PhysicalPort { @MemoIdentity { :>> providedId = "PORT-ACT-02"; :>> label = "GPCA_OUT"; } @MemoIdentity { :>> sourceReference = "CITE-002: GPCA_HW_Actuators.aadl"; } }
         }
+
+        // ── MEMO design extension: the device's physical parts ──
+        // Not in the published AADL, whose GPCA_HW_Sensors and GPCA_HW_Actuators
+        // are interface wrappers. These parts sit beside the wrappers so the
+        // wrappers stay source-exact.
+        // ── Hardware: sensor suite ──────────────────────────────────
+        part airInLineSensor : HardwareAssembly {
+            @MemoIdentity { :>> providedId = "HW-006"; }
+            attribute :>> responsibility = "Ultrasonic detection of air bubbles in the delivery tubing.";
+            attribute :>> safetyRole = "detects air embolism precursor; feeds High-priority Air embolism notification";
+        }
+        part occlusionSensor : HardwareAssembly {
+            @MemoIdentity { :>> providedId = "HW-007"; :>> label = "Occlusion pressure sensor"; }
+            out port portOcclusionOut : PhysicalPort { @MemoIdentity { :>> providedId = "PORT-OCC-01"; :>> label = "OCCLUSION_PRESSURE_OUT"; } }
+            attribute :>> responsibility = "Measures downstream line pressure to detect occlusion.";
+            attribute :>> safetyRole = "detects blocked line (under-infusion, post-occlusion bolus)";
+        }
+        part reservoirSensor : HardwareAssembly {
+            @MemoIdentity { :>> providedId = "HW-008"; :>> label = "Reservoir volume sensor"; }
+            attribute :>> responsibility = "Reports remaining reservoir volume and empty condition.";
+            attribute :>> safetyRole = "prevents dry pumping and undetected therapy interruption";
+        }
+        part doorSensor : HardwareAssembly {
+            @MemoIdentity { :>> providedId = "HW-009"; :>> label = "Door latch sensor"; }
+            attribute :>> responsibility = "Detects open reservoir door / unlatched pumping chamber.";
+            attribute :>> safetyRole = "prevents free flow and tampering with the fluid path";
+        }
+        part flowSensor : HardwareAssembly {
+            @MemoIdentity { :>> providedId = "HW-010"; :>> label = "Delivery flow sensor"; }
+            attribute :>> responsibility = "Independent measurement of delivered flow for cross-check against commanded flow.";
+            attribute :>> safetyRole = "detects over/under-infusion independent of motor control";
+        }
+        part bolusButton : HardwareAssembly {
+            @MemoIdentity { :>> providedId = "HW-011"; :>> label = "Patient bolus button"; }
+            out port portPendantOut : PhysicalPort { @MemoIdentity { :>> providedId = "PORT-BOL-01"; :>> label = "PENDANT_OUT"; } }
+            attribute :>> responsibility = "Debounced patient pendant switch for bolus requests.";
+            attribute :>> safetyRole = "sole patient input; stuck-button detection required";
+        }
+        part operatorKeypad : HardwareAssembly {
+            @MemoIdentity { :>> providedId = "HW-012"; }
+            attribute :>> responsibility = "Clinician input for prescription programming and alarm handling.";
+            attribute :>> safetyRole = "prescription entry path; key-lock guarded";
+        }
+
+        // ── Hardware: actuator and output suite ─────────────────────
+        part pumpMotorAssembly : HardwareAssembly {
+            @MemoIdentity { :>> providedId = "HW-003"; }
+            in port portFlowCommandIn : PhysicalPort { @MemoIdentity { :>> providedId = "PORT-PMP-01"; :>> label = "FLOW_CMD_IN"; } @MemoIdentity { :>> sourceReference = "MEMO design extension; not a GPCA_Device.aadl feature: the boundary CE-002 (FlowCommandExchange) reaches the pump motor by"; } }
+            attribute :>> responsibility = "Peristaltic pump mechanism and stepper motor driving drug delivery.";
+            attribute :>> safetyRole = "single point of drug delivery; rotation monitored by flow sensor";
+        }
+        part antiFreeFlowValve : HardwareAssembly {
+            @MemoIdentity { :>> providedId = "HW-013"; }
+            attribute :>> responsibility = "Mechanical valve that blocks gravity free flow whenever the pumping chamber is disengaged.";
+            attribute :>> safetyRole = "inherent safe design against free-flow overdose";
+        }
+        part audibleAlarm : HardwareAssembly {
+            @MemoIdentity { :>> providedId = "HW-004"; :>> label = "Audible alarm annunciator"; }
+            attribute :>> responsibility = "Buzzer producing multi-priority alarm tones at or above 45 dB(A) at 1 m.";
+            attribute :>> safetyRole = "primary alarm annunciation path";
+        }
+        part operatorDisplay : HardwareAssembly {
+            @MemoIdentity { :>> providedId = "HW-005"; }
+            attribute :>> responsibility = "Displays mode, prescription, delivered dose, and alarm messages.";
+            attribute :>> safetyRole = "visual alarm annunciation and prescription confirmation readback";
+        }
+
+        // ── Hardware: platform ──────────────────────────────────────
+        part controllerBoard : HardwareAssembly {
+            @MemoIdentity { :>> providedId = "HW-014"; :>> label = "Main controller board"; }
+            attribute :>> responsibility = "Hosts the microcontroller, memory, and hardware watchdog executing the GPCA software.";
+            attribute :>> safetyRole = "computing platform; watchdog forces safe state on CPU hang";
+            // The controller-side connectors of the wired physical interfaces.
+            in port portSensorHarness : PhysicalPort { @MemoIdentity { :>> providedId = "PP-001"; :>> label = "Sensor harness connector"; } attribute :>> portKind = InterfaceKind::digitalSignal; }
+            out port portMotorDrive : PhysicalPort { @MemoIdentity { :>> providedId = "PP-002"; :>> label = "Motor drive connector"; } attribute :>> portKind = InterfaceKind::digitalSignal; }
+            in port portPatientPendant : PhysicalPort { @MemoIdentity { :>> providedId = "PP-003"; :>> label = "Patient pendant jack"; } attribute :>> portKind = InterfaceKind::digitalSignal; }
+            inout port portServiceAccess : PhysicalPort { @MemoIdentity { :>> providedId = "PP-004"; :>> label = "Service maintenance port"; } attribute :>> portKind = InterfaceKind::api; }
+            in port portMainsInlet : PhysicalPort { @MemoIdentity { :>> providedId = "PP-005"; :>> label = "Mains power inlet"; } attribute :>> portKind = InterfaceKind::power; }
+        }
+        part batteryPack : HardwareAssembly {
+            @MemoIdentity { :>> providedId = "HW-015"; }
+            attribute :>> responsibility = "Rechargeable backup battery sustaining at least 4 hours of therapy.";
+            attribute :>> safetyRole = "keeps therapy and alarms alive during mains loss";
+        }
+        part powerSupply : HardwareAssembly {
+            @MemoIdentity { :>> providedId = "HW-016"; :>> label = "Mains power supply"; }
+            attribute :>> responsibility = "Medical-grade AC/DC supply with charger and mains-loss signal.";
+            attribute :>> safetyRole = "isolation per IEC 60601-1; signals switchover to battery";
+            attribute :>> protectionClass = "Class II";
+            attribute :>> ipRating = "IPX2";
+        }
+        part enclosure : HardwareAssembly {
+            @MemoIdentity { :>> providedId = "HW-017"; :>> label = "Device enclosure"; }
+            attribute :>> responsibility = "Impact-resistant, liquid-ingress-protected housing for the pump.";
+            attribute :>> safetyRole = "carries the drop and liquid-ingress requirements REQ-CS-83/84";
+        }
     }
 
     // ── Software (UMN AADL architectural model) ─────────────────
@@ -117,9 +243,8 @@ package memo_examples_gpca_pump_gpca_architecture {
     // gpcaSoftwareDeployment (gpca_trace) records: the firmware image deploys
     // to mainController, which controllerBoard hosts. A
     // physical assembly containing the software system says the same thing a
-    // second time as containment, which CR-ONT-079 rejects. The AADL port
-    // wiring is unchanged: the sensor-to-software and software-to-actuator
-    // flows were always written at package level.
+    // second time as containment, which CR-ONT-079 rejects. The sensor-to-software
+    // and software-to-actuator flows are written at package level.
     part gpcaSoftware : SoftwareSystem {
         @MemoIdentity { :>> providedId = "SWS-001"; }
         doc /* Synchronous data-flow execution with AADL immediate port semantics (source specifies no timing). */
@@ -127,49 +252,49 @@ package memo_examples_gpca_pump_gpca_architecture {
         attribute :>> safetyClass = SafetyClassKind::C;
         attribute :>> complexity = ComplexityKind::high;
 
-        in port portOpCmdIn : SoftwarePort {
+        in port portOpCmdIn : SoftwareDataPort {
             @MemoIdentity { :>> providedId = "PORT-01"; :>> label = "OP_CMD_IN"; }
             doc /* Operator commands (System_Start/Stop, Infusion_Initiate/Inhibit, Notification_Cancel, Disable/Enable_Audio, DataConfig) from the data entry interface (I 2). */
             attribute :>> portKind = InterfaceKind::control;
             attribute :>> dataTypeName = "DATATYPES::Operator_Commands.Impl";
             @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (GPCA_SW.Impl)"; }
         }
-        in port portPresIn : SoftwarePort {
+        in port portPresIn : SoftwareDataPort {
             @MemoIdentity { :>> providedId = "PORT-02"; :>> label = "PRES_IN"; }
             doc /* Prescription data entry fields (I 1, 13 fields PatientID_prog..NumberMax_pbolus_prog). */
             attribute :>> portKind = InterfaceKind::data;
             attribute :>> dataTypeName = "DATATYPES::Prescription_Inputs.Impl";
             @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (GPCA_SW.Impl)"; }
         }
-        in port portPatientIn : SoftwarePort {
+        in port portPatientIn : SoftwareDataPort {
             @MemoIdentity { :>> providedId = "PORT-03"; :>> label = "PATIENT_IN"; }
             doc /* Patient bolus request (I 4, BolusRequest_prog). */
             attribute :>> portKind = InterfaceKind::userInteraction;
             attribute :>> dataTypeName = "DATATYPES::Patient_Inputs.Impl";
             @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (GPCA_SW.Impl)"; }
         }
-        in port portSensorIn : SoftwarePort {
+        in port portSensorIn : SoftwareDataPort {
             @MemoIdentity { :>> providedId = "PORT-04"; :>> label = "SENSOR_IN"; }
             doc /* Device sensor inputs (air-in-line, occlusion, door, reservoir, flow). */
             attribute :>> portKind = InterfaceKind::digitalSignal;
             attribute :>> dataTypeName = "DATATYPES::Device_Sensor_Inputs.Impl";
             @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (GPCA_SW.Impl)"; }
         }
-        in port portConstIn : SoftwarePort {
+        in port portConstIn : SoftwareDataPort {
             @MemoIdentity { :>> providedId = "PORT-05"; :>> label = "CONST_IN"; }
             doc /* Device configuration constants (App. A.4 values such as Empty_Reservoir, tolerances). */
             attribute :>> portKind = InterfaceKind::data;
             attribute :>> dataTypeName = "DATATYPES::Device_Configuration_Inputs.Impl";
             @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (GPCA_SW.Impl)"; }
         }
-        in port portDbIn : SoftwarePort {
+        in port portDbIn : SoftwareDataPort {
             @MemoIdentity { :>> providedId = "PORT-06"; :>> label = "DB_IN"; }
             doc /* Hospital pharmacy database safe values (I 9-I 11); realizes SI-005 HospitalPharmacyDatabaseInterface. */
             attribute :>> portKind = InterfaceKind::data;
             attribute :>> dataTypeName = "DATATYPES::Drug_Database_Inputs.Impl";
             @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (GPCA_SW.Impl)"; }
         }
-        out port portGpcaSwOut : SoftwarePort {
+        out port portGpcaSwOut : SoftwareDataPort {
             @MemoIdentity { :>> providedId = "PORT-07"; :>> label = "GPCA_SW_OUT"; }
             doc /* Aggregated software output vector (Current_System_Mode, Commanded_Flow_Rate, notifications, prescription echo, status). */
             attribute :>> portKind = InterfaceKind::data;
@@ -183,9 +308,9 @@ package memo_examples_gpca_pump_gpca_architecture {
             attribute :>> safetyClass = SafetyClassKind::C;
             attribute :>> complexity = ComplexityKind::medium;
 
-            in port portTlmConstIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-TLM-01"; :>> label = "CONST_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (TLM)"; } }
-            in port portTlmOpCmdIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-TLM-02"; :>> label = "OP_CMD_IN"; } attribute :>> portKind = InterfaceKind::control; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (TLM)"; } }
-            out port portTlmTlmModeOut : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-TLM-03"; :>> label = "TLM_MODE_OUT"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (TLM)"; } }
+            in port portTlmConstIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-TLM-01"; :>> label = "CONST_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (TLM)"; } }
+            in port portTlmOpCmdIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-TLM-02"; :>> label = "OP_CMD_IN"; } attribute :>> portKind = InterfaceKind::control; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (TLM)"; } }
+            out port portTlmTlmModeOut : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-TLM-03"; :>> label = "TLM_MODE_OUT"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (TLM)"; } }
         }
 
         part config : SoftwareModule {
@@ -194,13 +319,13 @@ package memo_examples_gpca_pump_gpca_architecture {
             attribute :>> safetyClass = SafetyClassKind::C;
             attribute :>> complexity = ComplexityKind::high;
 
-            out port portConfigConfigOut : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-CFG-01"; :>> label = "CONFIG_OUT"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (CONFIG)"; } }
-            in port portConfigConstIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-CFG-02"; :>> label = "CONST_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (CONFIG)"; } }
-            in port portConfigDbIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-CFG-03"; :>> label = "DB_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (CONFIG)"; } }
-            in port portConfigOpCmdIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-CFG-04"; :>> label = "OP_CMD_IN"; } attribute :>> portKind = InterfaceKind::control; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (CONFIG)"; } }
-            in port portConfigPresIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-CFG-05"; :>> label = "PRES_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (CONFIG)"; } }
-            in port portConfigSysStatIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-CFG-06"; :>> label = "SYS_STAT_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (CONFIG)"; } }
-            in port portConfigTlmModeIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-CFG-07"; :>> label = "TLM_MODE_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (CONFIG)"; } }
+            out port portConfigConfigOut : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-CFG-01"; :>> label = "CONFIG_OUT"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (CONFIG)"; } }
+            in port portConfigConstIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-CFG-02"; :>> label = "CONST_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (CONFIG)"; } }
+            in port portConfigDbIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-CFG-03"; :>> label = "DB_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (CONFIG)"; } }
+            in port portConfigOpCmdIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-CFG-04"; :>> label = "OP_CMD_IN"; } attribute :>> portKind = InterfaceKind::control; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (CONFIG)"; } }
+            in port portConfigPresIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-CFG-05"; :>> label = "PRES_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (CONFIG)"; } }
+            in port portConfigSysStatIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-CFG-06"; :>> label = "SYS_STAT_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (CONFIG)"; } }
+            in port portConfigTlmModeIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-CFG-07"; :>> label = "TLM_MODE_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (CONFIG)"; } }
         }
 
         part alarm : SoftwareModule {
@@ -209,16 +334,16 @@ package memo_examples_gpca_pump_gpca_architecture {
             attribute :>> safetyClass = SafetyClassKind::C;
             attribute :>> complexity = ComplexityKind::high;
 
-            out port portAlarmAlarmOut : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-ALM-01"; :>> label = "ALARM_OUT"; } attribute :>> portKind = InterfaceKind::notification; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (ALARM)"; } }
-            in port portAlarmConfigIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-ALM-02"; :>> label = "CONFIG_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (ALARM)"; } }
-            in port portAlarmConstIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-ALM-03"; :>> label = "CONST_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (ALARM)"; } }
-            in port portAlarmDbIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-ALM-04"; :>> label = "DB_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (ALARM)"; } }
-            in port portAlarmImIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-ALM-05"; :>> label = "IM_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (ALARM)"; } }
-            in port portAlarmOpCmdIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-ALM-06"; :>> label = "OP_CMD_IN"; } attribute :>> portKind = InterfaceKind::control; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (ALARM)"; } }
-            in port portAlarmSensorIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-ALM-07"; :>> label = "SENSOR_IN"; } attribute :>> portKind = InterfaceKind::digitalSignal; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (ALARM)"; } }
-            in port portAlarmSysMonIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-ALM-08"; :>> label = "SYS_MON_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (ALARM)"; } }
-            in port portAlarmSysStatIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-ALM-09"; :>> label = "SYS_STAT_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (ALARM)"; } }
-            in port portAlarmTlmModeIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-ALM-10"; :>> label = "TLM_MODE_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (ALARM)"; } }
+            out port portAlarmAlarmOut : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-ALM-01"; :>> label = "ALARM_OUT"; } attribute :>> portKind = InterfaceKind::notification; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (ALARM)"; } }
+            in port portAlarmConfigIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-ALM-02"; :>> label = "CONFIG_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (ALARM)"; } }
+            in port portAlarmConstIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-ALM-03"; :>> label = "CONST_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (ALARM)"; } }
+            in port portAlarmDbIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-ALM-04"; :>> label = "DB_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (ALARM)"; } }
+            in port portAlarmImIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-ALM-05"; :>> label = "IM_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (ALARM)"; } }
+            in port portAlarmOpCmdIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-ALM-06"; :>> label = "OP_CMD_IN"; } attribute :>> portKind = InterfaceKind::control; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (ALARM)"; } }
+            in port portAlarmSensorIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-ALM-07"; :>> label = "SENSOR_IN"; } attribute :>> portKind = InterfaceKind::digitalSignal; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (ALARM)"; } }
+            in port portAlarmSysMonIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-ALM-08"; :>> label = "SYS_MON_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (ALARM)"; } }
+            in port portAlarmSysStatIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-ALM-09"; :>> label = "SYS_STAT_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (ALARM)"; } }
+            in port portAlarmTlmModeIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-ALM-10"; :>> label = "TLM_MODE_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (ALARM)"; } }
         }
 
         part logging : SoftwareModule {
@@ -227,12 +352,12 @@ package memo_examples_gpca_pump_gpca_architecture {
             attribute :>> safetyClass = SafetyClassKind::B;
             attribute :>> complexity = ComplexityKind::medium;
 
-            in port portLogAlarmIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-LOG-01"; :>> label = "ALARM_IN"; } attribute :>> portKind = InterfaceKind::notification; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (LOG)"; } }
-            in port portLogConfigIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-LOG-02"; :>> label = "CONFIG_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (LOG)"; } }
-            in port portLogImIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-LOG-03"; :>> label = "IM_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (LOG)"; } }
-            out port portLogLogOut : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-LOG-04"; :>> label = "LOG_OUT"; } attribute :>> portKind = InterfaceKind::logging; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (LOG)"; } }
-            in port portLogSysStatIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-LOG-05"; :>> label = "SYS_STAT_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (LOG)"; } }
-            in port portLogTlmModeIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-LOG-06"; :>> label = "TLM_MODE_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (LOG)"; } }
+            in port portLogAlarmIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-LOG-01"; :>> label = "ALARM_IN"; } attribute :>> portKind = InterfaceKind::notification; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (LOG)"; } }
+            in port portLogConfigIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-LOG-02"; :>> label = "CONFIG_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (LOG)"; } }
+            in port portLogImIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-LOG-03"; :>> label = "IM_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (LOG)"; } }
+            out port portLogLogOut : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-LOG-04"; :>> label = "LOG_OUT"; } attribute :>> portKind = InterfaceKind::logging; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (LOG)"; } }
+            in port portLogSysStatIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-LOG-05"; :>> label = "SYS_STAT_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (LOG)"; } }
+            in port portLogTlmModeIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-LOG-06"; :>> label = "TLM_MODE_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (LOG)"; } }
         }
 
         part infusionMgr : SoftwareModule {
@@ -241,13 +366,13 @@ package memo_examples_gpca_pump_gpca_architecture {
             attribute :>> safetyClass = SafetyClassKind::C;
             attribute :>> complexity = ComplexityKind::high;
 
-            in port portImAlarmIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-IM-01"; :>> label = "ALARM_IN"; } attribute :>> portKind = InterfaceKind::notification; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (IM)"; } }
-            in port portImConfigIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-IM-02"; :>> label = "CONFIG_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (IM)"; } }
-            out port portImImOut : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-IM-03"; :>> label = "IM_OUT"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (IM)"; } }
-            in port portImOpCmdIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-IM-04"; :>> label = "OP_CMD_IN"; } attribute :>> portKind = InterfaceKind::control; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (IM)"; } }
-            in port portImPatientIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-IM-05"; :>> label = "PATIENT_IN"; } attribute :>> portKind = InterfaceKind::userInteraction; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (IM)"; } }
-            in port portImSysStatIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-IM-06"; :>> label = "SYS_STAT_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (IM)"; } }
-            in port portImTlmModeIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-IM-07"; :>> label = "TLM_MODE_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (IM)"; } }
+            in port portImAlarmIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-IM-01"; :>> label = "ALARM_IN"; } attribute :>> portKind = InterfaceKind::notification; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (IM)"; } }
+            in port portImConfigIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-IM-02"; :>> label = "CONFIG_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (IM)"; } }
+            out port portImImOut : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-IM-03"; :>> label = "IM_OUT"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (IM)"; } }
+            in port portImOpCmdIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-IM-04"; :>> label = "OP_CMD_IN"; } attribute :>> portKind = InterfaceKind::control; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (IM)"; } }
+            in port portImPatientIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-IM-05"; :>> label = "PATIENT_IN"; } attribute :>> portKind = InterfaceKind::userInteraction; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (IM)"; } }
+            in port portImSysStatIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-IM-06"; :>> label = "SYS_STAT_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (IM)"; } }
+            in port portImTlmModeIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-IM-07"; :>> label = "TLM_MODE_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (IM)"; } }
         }
 
         part systemMonitor : SoftwareModule {
@@ -256,8 +381,8 @@ package memo_examples_gpca_pump_gpca_architecture {
             attribute :>> safetyClass = SafetyClassKind::C;
             attribute :>> complexity = ComplexityKind::medium;
 
-            out port portSysMonSysMonOut : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-MON-01"; :>> label = "SYS_MON_OUT"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (SYS_MON)"; } }
-            in port portSysMonTlmModeIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-MON-02"; :>> label = "TLM_MODE_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (SYS_MON)"; } }
+            out port portSysMonSysMonOut : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-MON-01"; :>> label = "SYS_MON_OUT"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (SYS_MON)"; } }
+            in port portSysMonTlmModeIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-MON-02"; :>> label = "TLM_MODE_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (SYS_MON)"; } }
         }
 
         part systemStatus : SoftwareModule {
@@ -267,12 +392,12 @@ package memo_examples_gpca_pump_gpca_architecture {
             attribute :>> complexity = ComplexityKind::medium;
             @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/System_Status.aadl"; }
 
-            in port portSysStatConfigIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-STAT-01"; :>> label = "CONFIG_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (SYS_STAT)"; } }
-            in port portSysStatConstIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-STAT-02"; :>> label = "CONST_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (SYS_STAT)"; } }
-            in port portSysStatImIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-STAT-03"; :>> label = "IM_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (SYS_STAT)"; } }
-            in port portSysStatSensorIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-STAT-04"; :>> label = "SENSOR_IN"; } attribute :>> portKind = InterfaceKind::digitalSignal; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (SYS_STAT)"; } }
-            out port portSysStatSysStatOut : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-STAT-05"; :>> label = "SYS_STAT_OUT"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (SYS_STAT)"; } }
-            in port portSysStatTlmModeIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-STAT-06"; :>> label = "TLM_MODE_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (SYS_STAT)"; } }
+            in port portSysStatConfigIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-STAT-01"; :>> label = "CONFIG_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (SYS_STAT)"; } }
+            in port portSysStatConstIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-STAT-02"; :>> label = "CONST_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (SYS_STAT)"; } }
+            in port portSysStatImIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-STAT-03"; :>> label = "IM_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (SYS_STAT)"; } }
+            in port portSysStatSensorIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-STAT-04"; :>> label = "SENSOR_IN"; } attribute :>> portKind = InterfaceKind::digitalSignal; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (SYS_STAT)"; } }
+            out port portSysStatSysStatOut : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-STAT-05"; :>> label = "SYS_STAT_OUT"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (SYS_STAT)"; } }
+            in port portSysStatTlmModeIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-STAT-06"; :>> label = "TLM_MODE_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (SYS_STAT)"; } }
         }
 
         part outputBus : SoftwareModule {
@@ -282,135 +407,21 @@ package memo_examples_gpca_pump_gpca_architecture {
             attribute :>> complexity = ComplexityKind::low;
             @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/OutputBus.aadl"; }
 
-            in port portOutputAlarmIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-OUT-01"; :>> label = "ALARM_IN"; } attribute :>> portKind = InterfaceKind::notification; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (OUTPUT)"; } }
-            in port portOutputConfigIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-OUT-02"; :>> label = "CONFIG_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (OUTPUT)"; } }
-            out port portOutputGpcaSwOut : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-OUT-03"; :>> label = "GPCA_SW_OUT"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (OUTPUT)"; } }
-            in port portOutputImIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-OUT-04"; :>> label = "IM_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (OUTPUT)"; } }
-            in port portOutputLogIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-OUT-05"; :>> label = "LOG_IN"; } attribute :>> portKind = InterfaceKind::logging; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (OUTPUT)"; } }
-            in port portOutputSysMonIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-OUT-06"; :>> label = "SYS_MON_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (OUTPUT)"; } }
-            in port portOutputSysStatIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-OUT-07"; :>> label = "SYS_STAT_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (OUTPUT)"; } }
-            in port portOutputTlmModeIn : SoftwarePort { @MemoIdentity { :>> providedId = "PORT-OUT-08"; :>> label = "TLM_MODE_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (OUTPUT)"; } }
+            in port portOutputAlarmIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-OUT-01"; :>> label = "ALARM_IN"; } attribute :>> portKind = InterfaceKind::notification; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (OUTPUT)"; } }
+            in port portOutputConfigIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-OUT-02"; :>> label = "CONFIG_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (OUTPUT)"; } }
+            out port portOutputGpcaSwOut : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-OUT-03"; :>> label = "GPCA_SW_OUT"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (OUTPUT)"; } }
+            in port portOutputImIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-OUT-04"; :>> label = "IM_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (OUTPUT)"; } }
+            in port portOutputLogIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-OUT-05"; :>> label = "LOG_IN"; } attribute :>> portKind = InterfaceKind::logging; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (OUTPUT)"; } }
+            in port portOutputSysMonIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-OUT-06"; :>> label = "SYS_MON_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (OUTPUT)"; } }
+            in port portOutputSysStatIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-OUT-07"; :>> label = "SYS_STAT_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (OUTPUT)"; } }
+            in port portOutputTlmModeIn : SoftwareDataPort { @MemoIdentity { :>> providedId = "PORT-OUT-08"; :>> label = "TLM_MODE_IN"; } attribute :>> portKind = InterfaceKind::data; @MemoIdentity { :>> sourceReference = "CITE-002: CriSys GPCA AADL v2.0, packages/GPCA_SW.aadl (OUTPUT)"; } }
         }
-    }
-
-    // ── Hardware: aggregates (UMN AADL architectural model) ─────
-    // ── Hardware: sensor suite ──────────────────────────────────
-    part airInLineSensor : HardwareAssembly {
-        @MemoIdentity { :>> providedId = "HW-006"; }
-        attribute :>> responsibility = "Ultrasonic detection of air bubbles in the delivery tubing.";
-        attribute :>> safetyRole = "detects air embolism precursor; feeds High-priority Air embolism notification";
-        attribute :>> partNumber = "GPCA-SNS-AIR";
-        attribute :>> mtbfHours = 150000 [hour];
-    }
-    part occlusionSensor : HardwareAssembly {
-        @MemoIdentity { :>> providedId = "HW-007"; :>> label = "Occlusion pressure sensor"; }
-        out port portOcclusionOut : PhysicalPort { @MemoIdentity { :>> providedId = "PORT-OCC-01"; :>> label = "OCCLUSION_PRESSURE_OUT"; } }
-        attribute :>> responsibility = "Measures downstream line pressure to detect occlusion.";
-        attribute :>> safetyRole = "detects blocked line (under-infusion, post-occlusion bolus)";
-        attribute :>> partNumber = "GPCA-SNS-OCC";
-        attribute :>> mtbfHours = 150000 [hour];
-    }
-    part reservoirSensor : HardwareAssembly {
-        @MemoIdentity { :>> providedId = "HW-008"; :>> label = "Reservoir volume sensor"; }
-        attribute :>> responsibility = "Reports remaining reservoir volume and empty condition.";
-        attribute :>> safetyRole = "prevents dry pumping and undetected therapy interruption";
-        attribute :>> partNumber = "GPCA-SNS-RSV";
-        attribute :>> mtbfHours = 120000 [hour];
-    }
-    part doorSensor : HardwareAssembly {
-        @MemoIdentity { :>> providedId = "HW-009"; :>> label = "Door latch sensor"; }
-        attribute :>> responsibility = "Detects open reservoir door / unlatched pumping chamber.";
-        attribute :>> safetyRole = "prevents free flow and tampering with the fluid path";
-        attribute :>> partNumber = "GPCA-SNS-DOR";
-        attribute :>> mtbfHours = 200000 [hour];
-    }
-    part flowSensor : HardwareAssembly {
-        @MemoIdentity { :>> providedId = "HW-010"; :>> label = "Delivery flow sensor"; }
-        attribute :>> responsibility = "Independent measurement of delivered flow for cross-check against commanded flow.";
-        attribute :>> safetyRole = "detects over/under-infusion independent of motor control";
-        attribute :>> partNumber = "GPCA-SNS-FLW";
-        attribute :>> mtbfHours = 100000 [hour];
-    }
-    part bolusButton : HardwareAssembly {
-        @MemoIdentity { :>> providedId = "HW-011"; :>> label = "Patient bolus button"; }
-        out port portPendantOut : PhysicalPort { @MemoIdentity { :>> providedId = "PORT-BOL-01"; :>> label = "PENDANT_OUT"; } }
-        attribute :>> responsibility = "Debounced patient pendant switch for bolus requests.";
-        attribute :>> safetyRole = "sole patient input; stuck-button detection required";
-        attribute :>> partNumber = "GPCA-INP-BOL";
-        attribute :>> mtbfHours = 80000 [hour];
-    }
-    part operatorKeypad : HardwareAssembly {
-        @MemoIdentity { :>> providedId = "HW-012"; }
-        out port portPrescriptionOut : PhysicalPort { @MemoIdentity { :>> providedId = "PORT-KEY-01"; :>> label = "PRESCRIPTION_OUT"; } @MemoIdentity { :>> sourceReference = "MEMO design extension; not a GPCA_Device.aadl feature: the boundary CE-004 (PrescriptionEntryExchange) leaves the keypad by"; } }
-        attribute :>> responsibility = "Clinician input for prescription programming and alarm handling.";
-        attribute :>> safetyRole = "prescription entry path; key-lock guarded";
-        attribute :>> partNumber = "GPCA-INP-KEY";
-    }
-
-    // ── Hardware: actuator and output suite ─────────────────────
-    part pumpMotorAssembly : HardwareAssembly {
-        @MemoIdentity { :>> providedId = "HW-003"; }
-        in port portFlowCommandIn : PhysicalPort { @MemoIdentity { :>> providedId = "PORT-PMP-01"; :>> label = "FLOW_CMD_IN"; } @MemoIdentity { :>> sourceReference = "MEMO design extension; not a GPCA_Device.aadl feature: the boundary CE-002 (FlowCommandExchange) reaches the pump motor by"; } }
-        attribute :>> responsibility = "Peristaltic pump mechanism and stepper motor driving drug delivery.";
-        attribute :>> safetyRole = "single point of drug delivery; rotation monitored by flow sensor";
-        attribute :>> partNumber = "GPCA-ACT-PMP";
-        attribute :>> mtbfHours = 60000 [hour];
-    }
-    part antiFreeFlowValve : HardwareAssembly {
-        @MemoIdentity { :>> providedId = "HW-013"; }
-        attribute :>> responsibility = "Mechanical valve that blocks gravity free flow whenever the pumping chamber is disengaged.";
-        attribute :>> safetyRole = "inherent safe design against free-flow overdose";
-        attribute :>> partNumber = "GPCA-ACT-AFF";
-    }
-    part audibleAlarm : HardwareAssembly {
-        @MemoIdentity { :>> providedId = "HW-004"; :>> label = "Audible alarm annunciator"; }
-        in port portAlarmIn : PhysicalPort { @MemoIdentity { :>> providedId = "PORT-BZR-01"; :>> label = "ALARM_IN"; } @MemoIdentity { :>> sourceReference = "MEMO design extension; not a GPCA_Device.aadl feature: the boundary CE-003 (AlarmAnnunciationExchange) reaches the buzzer by"; } }
-        attribute :>> responsibility = "Buzzer producing multi-priority alarm tones at or above 45 dB(A) at 1 m.";
-        attribute :>> safetyRole = "primary alarm annunciation path";
-        attribute :>> partNumber = "GPCA-ACT-BZR";
-    }
-    part operatorDisplay : HardwareAssembly {
-        @MemoIdentity { :>> providedId = "HW-005"; }
-        attribute :>> responsibility = "Displays mode, prescription, delivered dose, and alarm messages.";
-        attribute :>> safetyRole = "visual alarm annunciation and prescription confirmation readback";
-        attribute :>> partNumber = "GPCA-ACT-DSP";
-    }
-
-    // ── Hardware: platform ──────────────────────────────────────
-    part controllerBoard : HardwareAssembly {
-        @MemoIdentity { :>> providedId = "HW-014"; :>> label = "Main controller board"; }
-        attribute :>> responsibility = "Hosts the microcontroller, memory, and hardware watchdog executing the GPCA software.";
-        attribute :>> safetyRole = "computing platform; watchdog forces safe state on CPU hang";
-        attribute :>> partNumber = "GPCA-PCB-MAIN";
-        attribute :>> mtbfHours = 250000 [hour];
-    }
-    part batteryPack : HardwareAssembly {
-        @MemoIdentity { :>> providedId = "HW-015"; }
-        attribute :>> responsibility = "Rechargeable backup battery sustaining at least 4 hours of therapy.";
-        attribute :>> safetyRole = "keeps therapy and alarms alive during mains loss";
-        attribute :>> partNumber = "GPCA-PWR-BAT";
-        attribute :>> mtbfHours = 20000 [hour];
-    }
-    part powerSupply : HardwareAssembly {
-        @MemoIdentity { :>> providedId = "HW-016"; :>> label = "Mains power supply"; }
-        attribute :>> responsibility = "Medical-grade AC/DC supply with charger and mains-loss signal.";
-        attribute :>> safetyRole = "isolation per IEC 60601-1; signals switchover to battery";
-        attribute :>> partNumber = "GPCA-PWR-PSU";
-        attribute :>> protectionClass = "Class II";
-        attribute :>> ipRating = "IPX2";
-    }
-    part enclosure : HardwareAssembly {
-        @MemoIdentity { :>> providedId = "HW-017"; :>> label = "Device enclosure"; }
-        attribute :>> responsibility = "Impact-resistant, liquid-ingress-protected housing for the pump.";
-        attribute :>> safetyRole = "carries the drop and liquid-ingress requirements REQ-CS-83/84";
-        attribute :>> partNumber = "GPCA-MECH-ENC";
     }
 
     // ── Structural composition ──────────────────────────────────
     // Device level (GPCA_Device.aadl): the two assemblies are nested directly
-    // in gpcaDevice's body above, native containment instead of a Composes
-    // edge; the software system is a package-level part deployed onto the
-    // controller board. The software modules (MEMO design
+    // in gpcaDevice's body above; the software system is a package-level part
+    // deployed onto the controller board. The software modules (MEMO design
     // extensions derived from system requirements and hazard analysis, not
     // subcomponents in the published AADL packages) are nested the same way,
     // inside gpcaSoftware's own body.
@@ -427,22 +438,22 @@ package memo_examples_gpca_pump_gpca_architecture {
     satisfy reqPowerLossRetention by gpcaSoftware.config;
     satisfy reqPost by gpcaSoftware.systemMonitor;
     satisfy reqWatchdogSafeState by gpcaSoftware.systemMonitor;
-    satisfy reqWatchdogSafeState by controllerBoard;
+    satisfy reqWatchdogSafeState by gpcaDevice.controllerBoard;
     satisfy reqCs59 by gpcaSoftware.alarm;
-    satisfy reqCs72 by audibleAlarm;
+    satisfy reqCs72 by gpcaDevice.audibleAlarm;
     satisfy reqCs73 by gpcaSoftware.alarm;
     satisfy reqCs75 by gpcaSoftware.alarm;
-    satisfy reqCs21 by airInLineSensor;
+    satisfy reqCs21 by gpcaDevice.airInLineSensor;
     satisfy reqCs21 by gpcaSoftware.alarm;
-    satisfy reqOcclusion by occlusionSensor;
+    satisfy reqOcclusion by gpcaDevice.occlusionSensor;
     satisfy reqOcclusion by gpcaSoftware.alarm;
-    satisfy reqCs23 by reservoirSensor;
+    satisfy reqCs23 by gpcaDevice.reservoirSensor;
     satisfy reqCs23 by gpcaSoftware.infusionMgr;
-    satisfy reqDoorOpen by doorSensor;
+    satisfy reqDoorOpen by gpcaDevice.doorSensor;
     satisfy reqDoorOpen by gpcaSoftware.infusionMgr;
     satisfy reqMaxHourlyDose by gpcaSoftware.infusionMgr;
     satisfy reqStuckButton by gpcaSoftware.infusionMgr;
-    satisfy reqFlowCrossCheck by flowSensor;
+    satisfy reqFlowCrossCheck by gpcaDevice.flowSensor;
     satisfy reqFlowCrossCheck by gpcaSoftware.alarm;
     satisfy reqCs77 by gpcaSoftware.logging;
     satisfy reqCs78 by gpcaSoftware.logging;
@@ -517,12 +528,12 @@ package memo_examples_gpca_pump_gpca_architecture {
     satisfy reqCs80 by gpcaSoftware.logging;
     satisfy reqCs81 by gpcaSoftware.logging;
     satisfy reqCs82 by gpcaSoftware.config;
-    satisfy reqCs83 by enclosure;
-    satisfy reqCs84 by enclosure;
+    satisfy reqCs83 by gpcaDevice.enclosure;
+    satisfy reqCs84 by gpcaDevice.enclosure;
     satisfy reqCs85 by gpcaSoftware.logging;
     satisfy reqCs86 by gpcaSoftware.config;
-    satisfy reqPumpAccuracy by pumpMotorAssembly;
-    satisfy reqAlarmLoudness by audibleAlarm;
-    satisfy reqBatteryBackup by batteryPack;
-    satisfy reqFreeFlowPrevention by antiFreeFlowValve;
+    satisfy reqPumpAccuracy by gpcaDevice.pumpMotorAssembly;
+    satisfy reqAlarmLoudness by gpcaDevice.audibleAlarm;
+    satisfy reqBatteryBackup by gpcaDevice.batteryPack;
+    satisfy reqFreeFlowPrevention by gpcaDevice.antiFreeFlowValve;
 }

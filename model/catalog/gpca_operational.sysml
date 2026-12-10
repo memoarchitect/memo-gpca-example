@@ -154,6 +154,20 @@ package memo_examples_gpca_pump_gpca_operational {
 
     part wfPrepareAndStartTherapy : OperationalWorkflow {
         @MemoIdentity { :>> label = "Prepare and start therapy"; }
+        action osStartTherapy : OperativeScenario {
+            @MemoIdentity { :>> providedId = "OS-007"; :>> label = "Prepare and start therapy"; }
+            attribute :>> preCondition = "pump in IDLE; patient identified; prescription issued";
+            attribute :>> postCondition = "basal infusion running at the confirmed prescription";
+            attribute :>> pathSummary = "Prescriber orders therapy > nurse loads and primes the reservoir > nurse programs the prescription, checked against the drug library, and confirms it > nurse starts infusion.";
+            @MemoIdentity { :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), §2.2 Main GPCA System Functions"; }
+
+            action prescribe { perform oaPrescribe; }
+            action loadReservoir { perform oaLoadReservoir; }
+            action programPrescription { perform oaProgram; }
+            action startInfusion { perform oaStartTherapy; }
+            first start then prescribe; first prescribe then loadReservoir; first loadReservoir then programPrescription;
+            first programPrescription then startInfusion; first startInfusion then done;
+        }
     }
     part wfManageActiveTherapy : OperationalWorkflow {
         @MemoIdentity { :>> label = "Manage active therapy"; }
@@ -242,7 +256,7 @@ package memo_examples_gpca_pump_gpca_operational {
 
             action oaRecoverAfterPowerLoss : OperativeAction {
                 @MemoIdentity { :>> label = "Recover after power loss"; }
-                action switchToBattery; action restorePrescription; action confirmRestart;
+                action switchToBattery { perform fnManagePower; } action restorePrescription; action confirmRestart;
                 first start then switchToBattery; first switchToBattery then restorePrescription; first restorePrescription then confirmRestart; first confirmRestart then done;
             }
         }
@@ -264,6 +278,7 @@ package memo_examples_gpca_pump_gpca_operational {
     }
 
     // ── Operational scenarios ───────────────────────────────────
+    #refinement dependency wfPrepareAndStartTherapy::osStartTherapy to ucDeliverPcaTherapy;
     #refinement dependency wfManageActiveTherapy::osNominalTherapy to ucDeliverPcaTherapy;
     // --8<-- [start:lockout-refines]
     #refinement dependency wfManageActiveTherapy::osLockoutBolus to ucDeliverPcaTherapy;
@@ -286,20 +301,4 @@ package memo_examples_gpca_pump_gpca_operational {
 
 
 
-    // Illustrative: authored for this example, not the record of a real evaluation.
-    verification valAuthoredOaPrescribe : ValidationCase {
-        @MemoIdentity { :>> providedId = "GP-VC-A03"; :>> label = "Verify prescribe therapy"; }
-        attribute :>> validationMethod = ValidationMethodKind::summativeUsabilityTest;
-        attribute :>> userParticipation = "representative users, simulated use conditions";
-        attribute :>> acceptanceCriteria = "a representative user completes 'Prescribe therapy' without a use error, in a summative evaluation per IEC 62366-1";
-    }
-    connection : Validates connect oaPrescribe to valAuthoredOaPrescribe;
-    // Illustrative: authored for this example, not the record of a real evaluation.
-    verification valAuthoredOaStartTherapy : ValidationCase {
-        @MemoIdentity { :>> providedId = "GP-VC-A04"; :>> label = "Verify start infusion"; }
-        attribute :>> validationMethod = ValidationMethodKind::summativeUsabilityTest;
-        attribute :>> userParticipation = "representative users, simulated use conditions";
-        attribute :>> acceptanceCriteria = "a representative user completes 'Start infusion' without a use error, in a summative evaluation per IEC 62366-1";
-    }
-    connection : Validates connect oaStartTherapy to valAuthoredOaStartTherapy;
 }

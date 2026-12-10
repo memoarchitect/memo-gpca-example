@@ -5,8 +5,7 @@ package memo_examples_gpca_pump_gpca_system {
     private import memo_examples_gpca_pump_gpca_behavior_subsystems::*;
 
     // The device's top-level goal is its IntendedUse (gpcaIntendedUse in
-    // gpca_context) — a MemoMission. The former separate gpcaMission was
-    // retired: "mission" duplicated the regulated intended-use statement.
+    // gpca_context) — a MemoMission; no separate mission restates it.
 
     // ── Functional chains ───────────────────────────────────────
     // A step is its function performed at one position in the chain:
@@ -98,6 +97,26 @@ package memo_examples_gpca_pump_gpca_system {
         doc /* Power-on through CPU/memory/sensor self test to IDLE with status display; failed POST blocks therapy. */
         perform fnSelfTest;
         perform fnPresentStatus;
+    }
+
+    action fcProgramPrescription : FunctionalFlow {
+        @MemoIdentity { :>> providedId = "FC-005"; :>> label = "Prescription programming chain"; }
+        attribute :>> flowCategory = FunctionalFlowKind::nominal;
+        attribute :>> safetyRelevant = true;
+        attribute :>> securityRelevant = false;
+        doc /* The system side of programming a prescription (OA-003): the entry is checked against the drug library's hard and soft limits, read back for confirmation, and logged. */
+        @MemoIdentity { :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), §4.2 Data Configuration Requirements"; }
+        action fcsProgramValidate :> fnValidatePrescription {
+            @MemoIdentity { :>> providedId = "FCS-010"; :>> label = "Check against drug library"; }
+        }
+        action fcsProgramConfirm :> fnPresentStatus {
+            @MemoIdentity { :>> providedId = "FCS-011"; :>> label = "Read back for confirmation"; }
+        }
+        action fcsProgramLog :> fnLogEvents {
+            @MemoIdentity { :>> providedId = "FCS-012"; :>> label = "Log configuration"; }
+        }
+        first fcsProgramValidate then fcsProgramConfirm;
+        first fcsProgramConfirm then fcsProgramLog;
     }
 
     // ── System scenarios ────────────────────────────────────────

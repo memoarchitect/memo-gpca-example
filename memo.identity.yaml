@@ -170,6 +170,42 @@ elements:
   "memo_examples_gpca_pump_gpca_architecture::gpcaDevice":
     shortId: "PHY-8"
     uuid: "d7a4fb73-4342-54ad-b33d-9046c5c017ad"
+  "memo_examples_gpca_pump_gpca_architecture::gpcaDevice::airInLineSensor":
+    shortId: "HRD-1"
+    uuid: "311fecb0-9f22-5252-8f0f-a37a42c57b3b"
+  "memo_examples_gpca_pump_gpca_architecture::gpcaDevice::antiFreeFlowValve":
+    shortId: "HRD-2"
+    uuid: "84aec04e-bda6-59b2-8a8d-a71c4a4ef698"
+  "memo_examples_gpca_pump_gpca_architecture::gpcaDevice::audibleAlarm":
+    shortId: "HRD-3"
+    uuid: "4010f760-d7e2-5ffa-b68c-64bc9b4ec484"
+  "memo_examples_gpca_pump_gpca_architecture::gpcaDevice::batteryPack":
+    shortId: "HRD-4"
+    uuid: "5da15cd0-b1b5-50a3-98f5-f567c4ba8ba4"
+  "memo_examples_gpca_pump_gpca_architecture::gpcaDevice::bolusButton":
+    shortId: "HRD-5"
+    uuid: "1e574bbc-61df-5713-ba7c-33ca6420f071"
+  "memo_examples_gpca_pump_gpca_architecture::gpcaDevice::bolusButton::portPendantOut":
+    shortId: "PHY-31"
+    uuid: "85ca2ccc-7bf5-5934-a6c6-4856ce757b74"
+  "memo_examples_gpca_pump_gpca_architecture::gpcaDevice::controllerBoard":
+    shortId: "HRD-6"
+    uuid: "36a5679c-5ebc-5ea4-845f-6dcadb752130"
+  "memo_examples_gpca_pump_gpca_architecture::gpcaDevice::controllerBoard::portMainsInlet":
+    shortId: "PHY-32"
+    uuid: "2e356f54-4c7f-51aa-8172-617371cd87de"
+  "memo_examples_gpca_pump_gpca_architecture::gpcaDevice::controllerBoard::portMotorDrive":
+    shortId: "PHY-33"
+    uuid: "d4367c3d-72a8-5276-b1cf-f2835bac3f51"
+  "memo_examples_gpca_pump_gpca_architecture::gpcaDevice::controllerBoard::portPatientPendant":
+    shortId: "PHY-34"
+    uuid: "21803423-c414-5c5a-a510-38a5834a3621"
+  "memo_examples_gpca_pump_gpca_architecture::gpcaDevice::controllerBoard::portSensorHarness":
+    shortId: "PHY-35"
+    uuid: "901fd27e-b090-5aa8-8d7e-2de27c75d8da"
+  "memo_examples_gpca_pump_gpca_architecture::gpcaDevice::controllerBoard::portServiceAccess":
+    shortId: "PHY-36"
+    uuid: "b8589415-85ce-5fca-8674-82d9466b91f4"
   "memo_examples_gpca_pump_gpca_architecture::gpcaDevice::devDbIn":
     shortId: "PHY-3"
     uuid: "393578eb-3b77-5805-9b14-434aba8a99f8"
@@ -185,6 +221,15 @@ elements:
   "memo_examples_gpca_pump_gpca_architecture::gpcaDevice::devPresIn":
     shortId: "PHY-7"
     uuid: "08a25076-c0de-58d3-b914-836ac6542090"
+  "memo_examples_gpca_pump_gpca_architecture::gpcaDevice::doorSensor":
+    shortId: "HRD-7"
+    uuid: "f911da31-5e58-584b-ab4c-51641555a87d"
+  "memo_examples_gpca_pump_gpca_architecture::gpcaDevice::enclosure":
+    shortId: "HRD-8"
+    uuid: "893e5fa3-c6b9-50cf-bab8-36d3a43f22d8"
+  "memo_examples_gpca_pump_gpca_architecture::gpcaDevice::flowSensor":
+    shortId: "HRD-9"
+    uuid: "2d756020-b1bd-578f-9fe3-f8c916ef5d5b"
   "memo_examples_gpca_pump_gpca_architecture::gpcaDevice::gpcaActuators":
     shortId: "HRD-10"
     uuid: "c808ef44-f179-5b04-a24f-5b9978ae4e6f"
@@ -227,6 +272,30 @@ elements:
   "memo_examples_gpca_pump_gpca_architecture::gpcaDevice::gpcaDeviceSensors::snsSensorOut":
     shortId: "PHY-23"
     uuid: "3f7e9f95-e094-5f17-ab02-43daad961bf9"
+  "memo_examples_gpca_pump_gpca_architecture::gpcaDevice::occlusionSensor":
+    shortId: "HRD-12"
+    uuid: "4f56b31a-9b47-5f9b-ba48-ed4137111c2e"
+  "memo_examples_gpca_pump_gpca_architecture::gpcaDevice::occlusionSensor::portOcclusionOut":
+    shortId: "PHY-37"
+    uuid: "9d9515e5-f0d6-5f61-acfb-e284c31bf6ed"
+  "memo_examples_gpca_pump_gpca_architecture::gpcaDevice::operatorDisplay":
+    shortId: "HRD-13"
+    uuid: "03b280e6-c5d7-5204-8196-86ac40218c86"
+  "memo_examples_gpca_pump_gpca_architecture::gpcaDevice::operatorKeypad":
+    shortId: "HRD-14"
+    uuid: "d9c94440-ff2b-56b5-b3c9-9494d4729c9e"
+  "memo_examples_gpca_pump_gpca_architecture::gpcaDevice::powerSupply":
+    shortId: "HRD-15"
+    uuid: "69b966e8-f589-5c01-b4ab-1ad50abe0874"
+  "memo_examples_gpca_pump_gpca_architecture::gpcaDevice::pumpMotorAssembly":
+    shortId: "HRD-16"
+    uuid: "f235af0a-9b68-58ba-9551-9bdf25e790b2"
+  "memo_examples_gpca_pump_gpca_architecture::gpcaDevice::pumpMotorAssembly::portFlowCommandIn":
+    shortId: "PHY-38"
+    uuid: "f3cdfa54-dc7c-5303-8a68-a258f1111c55"
+  "memo_examples_gpca_pump_gpca_architecture::gpcaDevice::reservoirSensor":
+    shortId: "HRD-17"
+    uuid: "510b5f2f-ec35-52ba-a891-a71259a3dc53"
   "memo_examples_gpca_pump_gpca_architecture::gpcaDeviceSensors":
     shortId: "HRD-11"
     uuid: "cdc8e1c0-e91b-58c1-9feb-2e98b2ee9826"
@@ -844,6 +913,15 @@ elements:
   "memo_examples_gpca_pump_gpca_behavior_modes::topLevelModeMachine::modeON::modeTHERAPY::modePAUSED":
     shortId: "MMX-43"
     uuid: "80fdccb6-6db3-51ea-935b-5d7e739a210e"
+  "memo_examples_gpca_pump_gpca_behavior_modes::topLevelModeMachine::modeON::modeTHERAPY::modePAUSED::modeAlarmPaused":
+    shortId: "MMX-50"
+    uuid: "629fcaa6-6ddb-5d0f-97ec-7d6d1b79cd45"
+  "memo_examples_gpca_pump_gpca_behavior_modes::topLevelModeMachine::modeON::modeTHERAPY::modePAUSED::modeManualPaused":
+    shortId: "MMX-51"
+    uuid: "74abf7a8-a705-56e9-bbb8-3dda6e3e8397"
+  "memo_examples_gpca_pump_gpca_behavior_modes::topLevelModeMachine::modeSTARTUP":
+    shortId: "MMX-52"
+    uuid: "d5fd67b6-fed5-59d1-9e83-c8c238e541a4"
   "memo_examples_gpca_pump_gpca_behavior_modes::topLevelModeMachine::trAlarmPause":
     shortId: "UNK-1"
     uuid: "0e37d0c3-fd37-550c-bc7d-7171e16e87ba"
@@ -880,6 +958,9 @@ elements:
   "memo_examples_gpca_pump_gpca_behavior_modes::topLevelModeMachine::trResume":
     shortId: "UNK-12"
     uuid: "96da1cbe-b58e-5fde-a546-3cbe7b75117a"
+  "memo_examples_gpca_pump_gpca_behavior_modes::topLevelModeMachine::trShutdownComplete":
+    shortId: "UNK-20"
+    uuid: "12d094c7-01bb-54ef-98a0-d014b69a75cd"
   "memo_examples_gpca_pump_gpca_behavior_modes::topLevelModeMachine::trSquareBolus":
     shortId: "UNK-13"
     uuid: "b14bb8c2-f6eb-5cc3-aaae-da8123364b88"
@@ -895,6 +976,9 @@ elements:
   "memo_examples_gpca_pump_gpca_behavior_modes::topLevelModeMachine::trStartTherapy":
     shortId: "UNK-17"
     uuid: "cacbd70c-9ba9-5eba-9df0-83f8e0d06c47"
+  "memo_examples_gpca_pump_gpca_behavior_modes::topLevelModeMachine::trStartupComplete":
+    shortId: "UNK-21"
+    uuid: "d7a93698-8914-5660-bdec-0c7edc523304"
   "memo_examples_gpca_pump_gpca_behavior_modes::topLevelModeMachine::trSystemStart":
     shortId: "UNK-18"
     uuid: "f6a8b537-b4a8-50d4-a320-57efbb3759a5"
@@ -1150,15 +1234,45 @@ elements:
   "memo_examples_gpca_pump_gpca_formal_behavior::assumeVtbiHighPositive":
     shortId: "BHV-3"
     uuid: "f5452440-7877-5696-b6d2-1d5d68ff1bea"
+  "memo_examples_gpca_pump_gpca_formal_behavior::configContract":
+    shortId: "CNT-5"
+    uuid: "c3b15143-0257-502e-8ec3-e44cd020bb95"
   "memo_examples_gpca_pump_gpca_formal_behavior::gpcaSwContract":
     shortId: "CNT-2"
     uuid: "05e81f3b-f8e2-5536-ba98-4a3e9caec41a"
   "memo_examples_gpca_pump_gpca_formal_behavior::guaranteeAirInLineKvo":
     shortId: "BHV-4"
     uuid: "2cdf3c3b-229a-543b-80f2-a7d9cf275956"
+  "memo_examples_gpca_pump_gpca_formal_behavior::guaranteeAlarmAirInLineImpliesGrtL3Alarm":
+    shortId: "BHV-21"
+    uuid: "60fe42b0-aa80-5fa6-ab59-af11d53d51ec"
+  "memo_examples_gpca_pump_gpca_formal_behavior::guaranteeAlarmAlarmGteL3CausesAudioOutputEqAudioLevel":
+    shortId: "BHV-22"
+    uuid: "ec3db52a-e803-5a11-a375-f830ecb39143"
+  "memo_examples_gpca_pump_gpca_formal_behavior::guaranteeAlarmAlarmRange":
+    shortId: "BHV-23"
+    uuid: "b5959d32-bc6e-5f2b-9c61-aec08d38e318"
+  "memo_examples_gpca_pump_gpca_formal_behavior::guaranteeAlarmDoorOpenImpliesGrtL3Alarm":
+    shortId: "BHV-24"
+    uuid: "a40ba29e-a44f-5ec5-b875-6b288adb6160"
+  "memo_examples_gpca_pump_gpca_formal_behavior::guaranteeAlarmEmptyReservoirImpliesAlarmL4":
+    shortId: "BHV-25"
+    uuid: "718acc2f-debe-57fa-9174-7005c82a6508"
+  "memo_examples_gpca_pump_gpca_formal_behavior::guaranteeAlarmNoAudioIfAudioDisabled":
+    shortId: "BHV-26"
+    uuid: "3bd01da2-de7f-5198-9db5-c8d54ac2e18b"
+  "memo_examples_gpca_pump_gpca_formal_behavior::guaranteeAlarmOcclusionImpliesGrtL3Alarm":
+    shortId: "BHV-27"
+    uuid: "ba96d59c-2b09-5a54-b06c-aed9534e9ddc"
   "memo_examples_gpca_pump_gpca_formal_behavior::guaranteeAlarmStopsSameStep":
     shortId: "BHV-5"
     uuid: "a2c6dd4f-b4c8-524a-96e8-91bf41ff570a"
+  "memo_examples_gpca_pump_gpca_formal_behavior::guaranteeAlarmVolumeInfusedGrtVtbiHiCausesGrtL3Alarm":
+    shortId: "BHV-28"
+    uuid: "3af98e92-065e-5f36-8973-ae049bbdb830"
+  "memo_examples_gpca_pump_gpca_formal_behavior::guaranteeConfigFlowRateKvoGt0":
+    shortId: "BHV-29"
+    uuid: "c098f3e4-da3c-5c0f-b94a-3dd635580a35"
   "memo_examples_gpca_pump_gpca_formal_behavior::guaranteeDoorOpenKvo":
     shortId: "BHV-6"
     uuid: "f425dea4-773d-5725-b616-cf332d96cf81"
@@ -1168,6 +1282,27 @@ elements:
   "memo_examples_gpca_pump_gpca_formal_behavior::guaranteeExclusiveMode":
     shortId: "BHV-8"
     uuid: "3e8accd4-9a4c-5b28-a9cc-ba8bee744019"
+  "memo_examples_gpca_pump_gpca_formal_behavior::guaranteeImAlarmL3ImpliesFlowRateKvo":
+    shortId: "BHV-30"
+    uuid: "e25e4041-79f3-593c-abb4-8b7b00d6d6f3"
+  "memo_examples_gpca_pump_gpca_formal_behavior::guaranteeImAlarmL4ImpliesFlowRateZero":
+    shortId: "BHV-31"
+    uuid: "4b883c84-0488-5101-b0fe-8215732896ee"
+  "memo_examples_gpca_pump_gpca_formal_behavior::guaranteeImInfusionCancelImpliesFlow0":
+    shortId: "BHV-32"
+    uuid: "5fab6f50-4434-5a6a-9f56-ef82aedad397"
+  "memo_examples_gpca_pump_gpca_formal_behavior::guaranteeImInitialSystemOnImpliesIdle":
+    shortId: "BHV-33"
+    uuid: "5c6700c6-f3d5-5339-b106-75265a58a75d"
+  "memo_examples_gpca_pump_gpca_formal_behavior::guaranteeImModeRange":
+    shortId: "BHV-34"
+    uuid: "ee55ae12-c8d5-530b-b552-73d5a4d76626"
+  "memo_examples_gpca_pump_gpca_formal_behavior::guaranteeImNotSystemOnImpliesMode0":
+    shortId: "BHV-35"
+    uuid: "264b4ae1-7971-5741-929c-19d78b7e110b"
+  "memo_examples_gpca_pump_gpca_formal_behavior::guaranteeImSystemOnImpliesIdle":
+    shortId: "BHV-36"
+    uuid: "571cde5c-529f-50b8-81a3-6f2dcacfc7a0"
   "memo_examples_gpca_pump_gpca_formal_behavior::guaranteeInitialStart":
     shortId: "BHV-9"
     uuid: "4c023f21-313a-5bbb-a64f-bdbcb7f5a6b1"
@@ -1183,12 +1318,27 @@ elements:
   "memo_examples_gpca_pump_gpca_formal_behavior::guaranteeOffToOn":
     shortId: "BHV-13"
     uuid: "30c69467-bee9-58ea-a82d-fdf80efef3b4"
+  "memo_examples_gpca_pump_gpca_formal_behavior::guaranteeSysStatEmptyReservoirCondition":
+    shortId: "BHV-37"
+    uuid: "7623cbde-c7ae-5a4a-8a9b-9dd709e884d8"
+  "memo_examples_gpca_pump_gpca_formal_behavior::guaranteeSysStatModeGrt1ImpliesInTherapy":
+    shortId: "BHV-38"
+    uuid: "3dea4d48-a69c-5949-8e8d-101db0c0698b"
+  "memo_examples_gpca_pump_gpca_formal_behavior::guaranteeTlmNotSystemStartImpliesSystemOff":
+    shortId: "BHV-39"
+    uuid: "52ec4c4d-7db5-5ee4-bf82-b88ae0ba7230"
+  "memo_examples_gpca_pump_gpca_formal_behavior::guaranteeTlmSystemStartImpliesSystemOn":
+    shortId: "BHV-40"
+    uuid: "5e5f1f91-6a16-5d43-9e57-e09cbee208af"
   "memo_examples_gpca_pump_gpca_formal_behavior::guaranteeVtbiKvo":
     shortId: "BHV-14"
     uuid: "0fa13caa-78e9-5778-a17a-695650b47d5b"
   "memo_examples_gpca_pump_gpca_formal_behavior::infusionManagerContract":
     shortId: "CNT-3"
     uuid: "b6c048cb-bd05-5980-bba1-e034a92195f4"
+  "memo_examples_gpca_pump_gpca_formal_behavior::systemStatusContract":
+    shortId: "CNT-6"
+    uuid: "bd574e9f-5f60-5a79-8ea3-6e3869ebeebf"
   "memo_examples_gpca_pump_gpca_formal_behavior::temporalNoInvalidTransition":
     shortId: "BHV-19"
     uuid: "ce27b40a-002a-55a2-9737-7b79e9c78d06"
@@ -1198,24 +1348,45 @@ elements:
   "memo_examples_gpca_pump_gpca_formal_behavior::topLevelContract":
     shortId: "CNT-4"
     uuid: "c9422b35-3d90-557d-ba13-b4990f83ab00"
+  "memo_examples_gpca_pump_gpca_interfaces::AlarmOutputs":
+    shortId: "INT-70"
+    uuid: "e65e8920-efa7-54c7-9dd6-e931a1e8ecd5"
   "memo_examples_gpca_pump_gpca_interfaces::BolusFrequencySetting":
     shortId: "FRQ-1"
     uuid: "9c45d630-a383-51bc-b145-e28c7d0427f8"
   "memo_examples_gpca_pump_gpca_interfaces::BolusFrequencySetting::constraint1":
     shortId: "ASS-3"
     uuid: "5b212252-b849-575f-b8e5-bf557836f795"
+  "memo_examples_gpca_pump_gpca_interfaces::ConfigOutputs":
+    shortId: "INT-71"
+    uuid: "b36ac018-6789-557e-8cb9-01d901b3c1a2"
+  "memo_examples_gpca_pump_gpca_interfaces::DeviceConfigurationInputs":
+    shortId: "INT-72"
+    uuid: "3f850dd0-a155-50c3-a012-cab29b7cb222"
+  "memo_examples_gpca_pump_gpca_interfaces::DeviceSensorInputs":
+    shortId: "INT-73"
+    uuid: "c4fbf897-4b98-58b9-b384-82b49527abf0"
   "memo_examples_gpca_pump_gpca_interfaces::DrugConcentrationSetting":
     shortId: "MSS-1"
     uuid: "dd082bac-50ef-5f6c-b373-41557ccb5613"
   "memo_examples_gpca_pump_gpca_interfaces::DrugConcentrationSetting::constraint1":
     shortId: "ASS-4"
     uuid: "cbc196e8-a6d7-5657-98ab-065d1a844b30"
+  "memo_examples_gpca_pump_gpca_interfaces::DrugDatabaseInputs":
+    shortId: "INT-74"
+    uuid: "3f5a58ab-c773-575e-9b8a-9d1deedcd9ef"
+  "memo_examples_gpca_pump_gpca_interfaces::GpcaSwOutputs":
+    shortId: "INT-75"
+    uuid: "03d858a3-ebf7-57f3-8b2d-47cf7024e4bc"
   "memo_examples_gpca_pump_gpca_interfaces::InfusionDurationSetting":
     shortId: "DRT-1"
     uuid: "73b2ae25-1747-5585-84a0-1471bcaf72ad"
   "memo_examples_gpca_pump_gpca_interfaces::InfusionDurationSetting::constraint1":
     shortId: "ASS-5"
     uuid: "fd96be2e-b70f-57be-bfc6-14df66f47ff6"
+  "memo_examples_gpca_pump_gpca_interfaces::InfusionManagerOutputs":
+    shortId: "INT-76"
+    uuid: "1baa50ed-e28d-5cc9-a335-8e42f016e9f5"
   "memo_examples_gpca_pump_gpca_interfaces::InfusionRateSetting":
     shortId: "VLM-1"
     uuid: "bca81b5f-8d0a-538e-8ea5-fb1ad48b58d2"
@@ -1234,6 +1405,9 @@ elements:
   "memo_examples_gpca_pump_gpca_interfaces::KvoRateSetting::constraint1":
     shortId: "ASS-8"
     uuid: "ed73c8dd-2bf2-5d33-8935-1f19db345c4f"
+  "memo_examples_gpca_pump_gpca_interfaces::LogOutput":
+    shortId: "INT-77"
+    uuid: "6e2acc2c-51ad-5628-9e3a-2dc1d3850676"
   "memo_examples_gpca_pump_gpca_interfaces::MonitoredBatteryVoltage":
     shortId: "ELC-1"
     uuid: "931cad53-86ba-5da6-8d14-fe39e810f7a5"
@@ -1246,6 +1420,15 @@ elements:
   "memo_examples_gpca_pump_gpca_interfaces::OcclusionLinePressure::constraint1":
     shortId: "ASS-2"
     uuid: "501e2141-6786-507b-a164-fb50f952187c"
+  "memo_examples_gpca_pump_gpca_interfaces::OperatorCommands":
+    shortId: "INT-78"
+    uuid: "3cbebf67-dc72-57e4-b4cd-4a85778f7d24"
+  "memo_examples_gpca_pump_gpca_interfaces::PatientInputs":
+    shortId: "INT-79"
+    uuid: "87d4d53f-ad77-5846-a65b-3ba76b97bc5a"
+  "memo_examples_gpca_pump_gpca_interfaces::PrescriptionInputs":
+    shortId: "INT-80"
+    uuid: "b75a2760-edea-5400-a568-ab645a0c57dc"
   "memo_examples_gpca_pump_gpca_interfaces::SensorDataInterface":
     shortId: "DTX-1"
     uuid: "b5216019-53f8-5eb3-aba0-f878fa323e7f"
@@ -1253,6 +1436,15 @@ elements:
     shortId: "SFT-68"
     uuid: "770eb05c-fff6-5d25-ae0e-18523dff9c85"
     retired: "SNS-1"
+  "memo_examples_gpca_pump_gpca_interfaces::SystemMonitorOutput":
+    shortId: "INT-81"
+    uuid: "913e2adc-865d-5a89-af3a-f996a98836db"
+  "memo_examples_gpca_pump_gpca_interfaces::SystemStatusOutputs":
+    shortId: "INT-82"
+    uuid: "80b4cb0f-45f5-5d39-8dff-8c3405414c15"
+  "memo_examples_gpca_pump_gpca_interfaces::TopLevelModeOutputs":
+    shortId: "INT-83"
+    uuid: "4100ad2a-7821-51aa-952d-a42557a2f87f"
   "memo_examples_gpca_pump_gpca_interfaces::actuatorCommandInterface":
     shortId: "LGC-6"
     uuid: "6a93cde9-649d-5c9f-9b89-d7a50834e07c"
@@ -1739,6 +1931,21 @@ elements:
   "memo_examples_gpca_pump_gpca_operational::wfPrepareAndStartTherapy":
     shortId: "WFL-2"
     uuid: "d2a4e144-7750-51d3-b0a0-843ec8513be4"
+  "memo_examples_gpca_pump_gpca_operational::wfPrepareAndStartTherapy::osStartTherapy":
+    shortId: "OPR-34"
+    uuid: "099ebfdf-4408-50ee-9118-2ca19a0b206a"
+  "memo_examples_gpca_pump_gpca_operational::wfPrepareAndStartTherapy::osStartTherapy::loadReservoir":
+    shortId: "ACT-46"
+    uuid: "0c646337-091f-553e-9ca1-4c08c7f53ab4"
+  "memo_examples_gpca_pump_gpca_operational::wfPrepareAndStartTherapy::osStartTherapy::prescribe":
+    shortId: "ACT-47"
+    uuid: "43de1f51-2c0e-5ae7-a6b6-2d3b518f0db9"
+  "memo_examples_gpca_pump_gpca_operational::wfPrepareAndStartTherapy::osStartTherapy::programPrescription":
+    shortId: "ACT-48"
+    uuid: "c3ce086a-5308-5dda-9686-8dc810ccf340"
+  "memo_examples_gpca_pump_gpca_operational::wfPrepareAndStartTherapy::osStartTherapy::startInfusion":
+    shortId: "ACT-49"
+    uuid: "426e2eb1-a947-5125-8c26-e1c92c792fab"
   "memo_examples_gpca_pump_gpca_operational::wfRespondToTherapyAlarm":
     shortId: "WFL-3"
     uuid: "9872538c-004f-5310-ba49-9a6021841822"
@@ -2360,6 +2567,9 @@ elements:
   "memo_examples_gpca_pump_gpca_risk::citeGipHazardAnalysis":
     shortId: "CTT-6"
     uuid: "5c1a26b7-f07a-55c8-b165-94a63cc54022"
+  "memo_examples_gpca_pump_gpca_risk::citeGipUi":
+    shortId: "CTT-10"
+    uuid: "68682d73-5b20-5fd3-bb51-cc97d43c0f95"
   "memo_examples_gpca_pump_gpca_risk::citeGpcaHazardDoc":
     shortId: "CTT-7"
     uuid: "aae8c098-180e-58bb-a7af-401ca566926a"
@@ -2567,6 +2777,18 @@ elements:
   "memo_examples_gpca_pump_gpca_system::fcPatientBolus::fcsBolusValidate":
     shortId: "ACT-38"
     uuid: "4a4bf388-63a5-5c26-8e2e-398edc0917f6"
+  "memo_examples_gpca_pump_gpca_system::fcProgramPrescription":
+    shortId: "FNC-25"
+    uuid: "e0585b10-e8c4-591b-ab10-cbf2a7756576"
+  "memo_examples_gpca_pump_gpca_system::fcProgramPrescription::fcsProgramConfirm":
+    shortId: "ACT-50"
+    uuid: "8125d815-a7dc-5195-af58-89efe4a07a66"
+  "memo_examples_gpca_pump_gpca_system::fcProgramPrescription::fcsProgramLog":
+    shortId: "ACT-51"
+    uuid: "fa287fc1-400b-5f19-a493-f8238eefb26a"
+  "memo_examples_gpca_pump_gpca_system::fcProgramPrescription::fcsProgramValidate":
+    shortId: "ACT-52"
+    uuid: "a3892551-3e85-59c9-b990-ffb4edfe1b04"
   "memo_examples_gpca_pump_gpca_system::fcStartup":
     shortId: "FNC-12"
     uuid: "c476bb32-8eb2-525f-9f30-5e0e05fdd4a2"
@@ -2627,6 +2849,9 @@ elements:
   "memo_examples_gpca_pump_gpca_verification::evidenceSameStepAlarm":
     shortId: "MMX-10"
     uuid: "c40221d0-3985-5669-8aef-9abc8a819d06"
+  "memo_examples_gpca_pump_gpca_verification::evidenceSensorPassThrough":
+    shortId: "MMX-49"
+    uuid: "fa3bdf3d-2693-56b6-bc72-3a80506eb4cb"
   "memo_examples_gpca_pump_gpca_verification::evidenceTemporalModeSafety":
     shortId: "MMX-11"
     uuid: "3dfca9dd-a51f-5ee2-acd4-5d509111bfad"
@@ -2705,6 +2930,9 @@ elements:
   "memo_examples_gpca_pump_gpca_verification::vcSameStepAlarm":
     shortId: "VRF-21"
     uuid: "76c03342-05b4-59eb-9480-5ee0eb2268dc"
+  "memo_examples_gpca_pump_gpca_verification::vcSensorPassThrough":
+    shortId: "VRF-28"
+    uuid: "999b724f-cd27-5b9c-85a6-9331a8ba82ca"
   "memo_examples_gpca_pump_gpca_verification::vcStuckButton":
     shortId: "VRF-22"
     uuid: "924073fb-61bc-5c4b-aad9-73aebd377d5b"

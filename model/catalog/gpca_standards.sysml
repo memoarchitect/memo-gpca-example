@@ -94,20 +94,20 @@ package memo_examples_gpca_pump_gpca_standards {
     // ── IEC 60601-1 — basic safety and essential performance ─────────────
     // §8 protection against electrical hazards.
     connection : ConformsTo connect reqBatteryBackup to iec60601_1.iec60601_1Clause8;
-    connection : ConformsTo connect powerSupply to iec60601_1.iec60601_1Clause8;
-    connection : ConformsTo connect batteryPack to iec60601_1.iec60601_1Clause8;
+    connection : ConformsTo connect gpcaDevice.powerSupply to iec60601_1.iec60601_1Clause8;
+    connection : ConformsTo connect gpcaDevice.batteryPack to iec60601_1.iec60601_1Clause8;
 
     // §9 protection against mechanical hazards.
     connection : ConformsTo connect reqFreeFlowPrevention to iec60601_1.iec60601_1Clause9;
-    connection : ConformsTo connect antiFreeFlowValve to iec60601_1.iec60601_1Clause9;
-    connection : ConformsTo connect enclosure to iec60601_1.iec60601_1Clause9;
+    connection : ConformsTo connect gpcaDevice.antiFreeFlowValve to iec60601_1.iec60601_1Clause9;
+    connection : ConformsTo connect gpcaDevice.enclosure to iec60601_1.iec60601_1Clause9;
 
     // §14 programmable electrical medical systems.
     connection : ConformsTo connect gpcaSoftware to iec60601_1.iec60601_1Clause14;
 
     // ── IEC 60601-1-2 — electromagnetic compatibility ────────────────────
-    connection : ConformsTo connect controllerBoard to iec60601_1_2.iec60601_1_2Clause7;
-    connection : ConformsTo connect controllerBoard to iec60601_1_2.iec60601_1_2Clause8;
+    connection : ConformsTo connect gpcaDevice.controllerBoard to iec60601_1_2.iec60601_1_2Clause7;
+    connection : ConformsTo connect gpcaDevice.controllerBoard to iec60601_1_2.iec60601_1_2Clause8;
     connection : ConformsTo connect reqPost to iec60601_1_2.iec60601_1_2Clause8;
 
     // ── ISO 14971 — risk management ──────────────────────────────────────

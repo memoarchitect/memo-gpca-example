@@ -5,7 +5,6 @@ package memo_examples_gpca_pump_viewpoints_verification_views_verification_verif
 
     view gpcaVerificationCoverageView : MemoDiagramView {
         expose memo_examples_gpca_pump_viewpoints_verification_views_verification_verification_coverage_view::*;
-        attribute depth = 2;
         @MemoIdentity { :>> providedId = "VIEW-VER-101"; :>> label = "GPCA_VerificationCoverageView"; :>> shortDescription = "Requirements and risk controls against verification cases, validation cases, and evidence."; }
         attribute :>> outputKind = (ViewOutputKind::matrix);
         attribute :>> presentationKind = (PresentationKind::traceMatrix);
@@ -13,10 +12,10 @@ package memo_examples_gpca_pump_viewpoints_verification_views_verification_verif
         attribute :>> diagramType = "req";
         attribute :>> dataSourceDescription = "VerifiedBy, Validates, and ProducesEvidence links in the GPCA model";
         attribute :>> autoPopulate = true;
-        attribute :>> queryDescription = "Include every requirement and risk control with its verification/validation status and produced evidence.";
+        attribute :>> queryDescription = "Every risk control measure, the verification and validation cases that test it, and the evidence each case produced.";
         part :>> selectionQuery {
             @MemoIdentity { :>> providedId = "QRY-VER-101"; :>> label = "GPCA_VerificationCoverageQuery"; }
-            attribute :>> includeElementKinds = ("Requirement", "RiskControlMeasure", "VerificationCase", "ValidationCase", "MemoEvidence");
+            attribute :>> includeElementKinds = ("RiskControlMeasure", "VerificationCase", "ValidationCase", "MemoEvidence");
             attribute :>> includeRelationshipKinds = ("VerifiedBy", "Validates", "ProducesEvidence");
             attribute :>> includeLayers = ("requirements", "risk", "assurance");
             attribute :>> selectionExpression = "product == 'GPCA'";

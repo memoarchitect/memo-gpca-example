@@ -39,6 +39,17 @@ package memo_examples_gpca_pump_gpca_behavior_modes {
             @MemoIdentity { :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), §4.1.2"; }
         }
 
+        state modeSTARTUP : MemoState {
+            @MemoIdentity { :>> providedId = "MODE-009"; }
+            attribute :>> stateKind = StateKind::mode;
+            @MemoIdentity { :>> label = "STARTUP_SHUTDOWN"; }
+            attribute :>> modeKind = "top (transitional)";
+            doc /* Entered on start, where the power-on self test runs and the user is authenticated before ON; and on stop, where the shutdown operations run and a message is shown before OFF. No infusion. */
+            attribute :>> entryCondition = "System_start_prog from OFF, or a confirmed stop from ON";
+            attribute :>> exitCondition = "POST passed and user authenticated (to ON); POST failed or shutdown complete (to OFF)";
+            @MemoIdentity { :>> sourceReference = "CITE-009: CriSys PCA Pump Software Model, Fig 3.1 and §3 (STARTUP-SHUTDOWN)"; }
+        }
+
         state modeON : MemoState {
             @MemoIdentity { :>> providedId = "MODE-001"; }
             attribute :>> stateKind = StateKind::mode;
@@ -55,7 +66,7 @@ package memo_examples_gpca_pump_gpca_behavior_modes {
                 @MemoIdentity { :>> label = "ON.IDLE"; }
                 attribute :>> modeKind = "idle";
                 doc /* Default sub-mode on entry to ON; no infusion, FlowRate_output = 0 (REQ 14); prescription set-up happens here. 'IDLE Time' actions after Max_IDLE_Duration_const (REQ 15). */
-                attribute :>> entryCondition = "OFF -> ON transition (REQ 4); infusion complete (REQ 28); PAUSED inhibit (REQ 47)";
+                attribute :>> entryCondition = "startup complete (REQ 4, via STARTUP_SHUTDOWN); infusion complete (REQ 28); PAUSED inhibit (REQ 47)";
                 attribute :>> exitCondition = "confirmed second Infusion_initiate_prog (REQ 12/13)";
                 @MemoIdentity { :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), §4.1.4"; }
             }
@@ -79,6 +90,22 @@ package memo_examples_gpca_pump_gpca_behavior_modes {
                     attribute :>> entryCondition = "REQ 19-23 alarm transitions, REQ 29 manual inhibit, REQ 30 all-inhibited, REQ 37-39 sub-mode inhibits, REQ 13 initiate-while-inhibited";
                     attribute :>> exitCondition = "Infusion_initiate_prog with Inhibited_Infusion_macro = FALSE (REQ 46); Infusion_inhibit_prog to IDLE (REQ 47)";
                     @MemoIdentity { :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), §4.1.10 (REQ 43-47)"; }
+
+                    // The Simulink design splits PAUSED by what paused it.
+                    state modeAlarmPaused : MemoState {
+                        @MemoIdentity { :>> providedId = "MODE-010"; }
+                        attribute :>> stateKind = StateKind::mode;
+                        @MemoIdentity { :>> label = "ON.THERAPY.PAUSED.ALARM"; }
+                        doc /* Paused by an alarm condition. Flow is KVO (Paused_KVO, mode 7) or zero (Paused_NoKVO, mode 6). */
+                        @MemoIdentity { :>> sourceReference = "CITE-009: CriSys PCA Pump Software Model, §3.1.4.1 PAUSED (Paused_KVO, Paused_NoKVO)"; }
+                    }
+                    state modeManualPaused : MemoState {
+                        @MemoIdentity { :>> providedId = "MODE-011"; }
+                        attribute :>> stateKind = StateKind::mode;
+                        @MemoIdentity { :>> label = "ON.THERAPY.PAUSED.MANUAL"; }
+                        doc /* Paused by the clinician. Flow is KVO (Manual_Paused_KVO, mode 8). */
+                        @MemoIdentity { :>> sourceReference = "CITE-009: CriSys PCA Pump Software Model, §3.1.4.1 PAUSED (Manual_Paused_KVO)"; }
+                    }
                 }
 
                 state modeACTIVE : MemoState {
@@ -128,8 +155,8 @@ package memo_examples_gpca_pump_gpca_behavior_modes {
         }
 
         // ── Mode transitions (CriSys §4.1, 1:1 with source REQs) ──
-        transition trSystemStart first modeOFF then modeON.modeIDLE {
-            @MemoIdentity { :>> label = "System start to idle"; }
+        transition trSystemStart first modeOFF then modeSTARTUP {
+            @MemoIdentity { :>> label = "System start to startup"; }
             @TransitionRecord {
                 :>> id = "TR-001";
                 :>> trigger = "System_start_prog commanded";
@@ -138,14 +165,36 @@ package memo_examples_gpca_pump_gpca_behavior_modes {
                 :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), §4.1.1.2 (REQ 4)";
             }
         }
-        transition trSystemStop first modeON then modeOFF {
-            @MemoIdentity { :>> label = "System stop to off"; }
+        transition trSystemStop first modeON then modeSTARTUP {
+            @MemoIdentity { :>> label = "System stop to shutdown"; }
             @TransitionRecord {
                 :>> id = "TR-002";
                 :>> trigger = "System_stop_prog commanded";
                 :>> guardSummary = "none — allowed from any ON sub-mode";
                 :>> effectSummary = "stop infusion, cancel all notifications (REQ 5)";
                 :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), §4.1.1.2 (REQ 5)";
+            }
+        }
+        // CriSys REQ 4 and 5 go OFF to ON and back directly; the Simulink design
+        // (CITE-009) passes both ways through STARTUP_SHUTDOWN, which these complete.
+        transition trStartupComplete first modeSTARTUP then modeON.modeIDLE {
+            @MemoIdentity { :>> label = "Startup complete to idle"; }
+            @TransitionRecord {
+                :>> id = "TR-020";
+                :>> trigger = "POST complete";
+                :>> guardSummary = "POST passed and user authenticated";
+                :>> effectSummary = "enter ON at IDLE";
+                :>> sourceReference = "CITE-009: CriSys PCA Pump Software Model, §3 (STARTUP-SHUTDOWN, ON)";
+            }
+        }
+        transition trShutdownComplete first modeSTARTUP then modeOFF {
+            @MemoIdentity { :>> label = "Shutdown or failed POST to off"; }
+            @TransitionRecord {
+                :>> id = "TR-021";
+                :>> trigger = "shutdown operations complete, or POST failed";
+                :>> guardSummary = "none";
+                :>> effectSummary = "no functionality; FlowRate_output = 0";
+                :>> sourceReference = "CITE-009: CriSys PCA Pump Software Model, §3 (STARTUP-SHUTDOWN)";
             }
         }
         transition trStartTherapy first modeON.modeIDLE then modeON.modeTHERAPY.modeACTIVE.modeBASAL {
@@ -158,7 +207,7 @@ package memo_examples_gpca_pump_gpca_behavior_modes {
                 :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), §4.1.3.2 (REQ 12)";
             }
         }
-        transition trInitiateWhileInhibited first modeON.modeIDLE then modeON.modeTHERAPY.modePAUSED {
+        transition trInitiateWhileInhibited first modeON.modeIDLE then modeON.modeTHERAPY.modePAUSED.modeAlarmPaused {
             @MemoIdentity { :>> label = "Confirmed initiate while inhibited to paused"; }
             @TransitionRecord {
                 :>> id = "TR-004";
@@ -168,7 +217,7 @@ package memo_examples_gpca_pump_gpca_behavior_modes {
                 :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), §4.1.3.2 (REQ 13)";
             }
         }
-        transition trAlarmPause first modeON.modeTHERAPY then modeON.modeTHERAPY.modePAUSED {
+        transition trAlarmPause first modeON.modeTHERAPY then modeON.modeTHERAPY.modePAUSED.modeAlarmPaused {
             @MemoIdentity { :>> label = "Therapy alarm to paused KVO"; }
             @TransitionRecord {
                 :>> id = "TR-005";
@@ -188,7 +237,7 @@ package memo_examples_gpca_pump_gpca_behavior_modes {
                 :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), §4.1.6.2 (REQ 28)";
             }
         }
-        transition trManualInhibit first modeON.modeTHERAPY.modeACTIVE then modeON.modeTHERAPY.modePAUSED {
+        transition trManualInhibit first modeON.modeTHERAPY.modeACTIVE then modeON.modeTHERAPY.modePAUSED.modeManualPaused {
             @MemoIdentity { :>> label = "Manual inhibit to paused"; }
             @TransitionRecord {
                 :>> id = "TR-007";
@@ -198,7 +247,7 @@ package memo_examples_gpca_pump_gpca_behavior_modes {
                 :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), §4.1.6.2 (REQ 29)";
             }
         }
-        transition trAllInhibited first modeON.modeTHERAPY.modeACTIVE then modeON.modeTHERAPY.modePAUSED {
+        transition trAllInhibited first modeON.modeTHERAPY.modeACTIVE then modeON.modeTHERAPY.modePAUSED.modeAlarmPaused {
             @MemoIdentity { :>> label = "All inhibited to paused"; }
             @TransitionRecord {
                 :>> id = "TR-008";
@@ -268,7 +317,7 @@ package memo_examples_gpca_pump_gpca_behavior_modes {
                 :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), §4.1.6.2 (REQ 36)";
             }
         }
-        transition trBasalInhibit first modeON.modeTHERAPY.modeACTIVE.modeBASAL then modeON.modeTHERAPY.modePAUSED {
+        transition trBasalInhibit first modeON.modeTHERAPY.modeACTIVE.modeBASAL then modeON.modeTHERAPY.modePAUSED.modeAlarmPaused {
             @MemoIdentity { :>> label = "Basal inhibit to paused"; }
             @TransitionRecord {
                 :>> id = "TR-015";
@@ -278,7 +327,7 @@ package memo_examples_gpca_pump_gpca_behavior_modes {
                 :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), §4.1.6.2 (REQ 37)";
             }
         }
-        transition trPatientBolusInhibit first modeON.modeTHERAPY.modeACTIVE.modePBOLUS then modeON.modeTHERAPY.modePAUSED {
+        transition trPatientBolusInhibit first modeON.modeTHERAPY.modeACTIVE.modePBOLUS then modeON.modeTHERAPY.modePAUSED.modeAlarmPaused {
             @MemoIdentity { :>> label = "Patient bolus inhibit to paused"; }
             @TransitionRecord {
                 :>> id = "TR-016";
@@ -288,7 +337,7 @@ package memo_examples_gpca_pump_gpca_behavior_modes {
                 :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), §4.1.6.2 (REQ 38)";
             }
         }
-        transition trSquareInhibit first modeON.modeTHERAPY.modeACTIVE.modeSQUARE then modeON.modeTHERAPY.modePAUSED {
+        transition trSquareInhibit first modeON.modeTHERAPY.modeACTIVE.modeSQUARE then modeON.modeTHERAPY.modePAUSED.modeAlarmPaused {
             @MemoIdentity { :>> label = "Square bolus inhibit to paused"; }
             @TransitionRecord {
                 :>> id = "TR-017";

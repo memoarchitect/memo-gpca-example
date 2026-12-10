@@ -1,28 +1,11 @@
 // GPCA prototype methodology.
 //
-// Converted from subtraction to explicit selection at the native semantic flip.
-// Before, this methodology said "the default, minus cybersecurity and SOUP" by
-// listing `excludedKind` entries on a separate `MethodologyScope` part. ADR-1-15
-// requires a methodology to declare its own final effective lists, so the
-// selection is now stated positively here and the scope part is gone.
-//
-// Two differences from the pre-flip behaviour are deliberate and recorded:
-//
-//  1. Cybersecurity is excluded by *not* importing `memo_assurance_cybersecurity`
-//     and by two explicit RulePolicy entries disabling the cybersecurity closure
-//     rules. Before, `excludedKind` named eleven cybersecurity kinds; naming the
-//     discipline once is the same selection stated at the level the methodology
-//     metamodel supports.
-//  2. `SoftwareModule[moduleKind=soup]` cannot be expressed as an inclusion.
-//     Explicit selection works over kinds, not over instance attribute values,
-//     so a per-instance filter has no positive form. The GPCA model declares no
-//     SOUP module, so the effective element set is unchanged; the intent is
-//     recorded in this methodology's description and belongs to a project rule
-//     if it ever needs enforcing.
-//
-// The authored `gpcaMethodResolved : ResolvedMethodology` is gone. A resolved
-// methodology is derived from the binding and the methodology chain; authoring
-// one by hand created a second answer that no resolver produced.
+// The selection is explicit: what this package publicly imports is what the
+// methodology selects. Cybersecurity is the one discipline not imported. A
+// per-instance exclusion such as "no SOUP module" has no positive form over
+// kinds; the GPCA model declares no SOUP module, and the intent is recorded in
+// the methodology's description. A resolved methodology is derived from the
+// binding and the methodology chain, never authored.
 package memo_examples_gpca_pump_methodology_gpca_profiles {
     private import memo::*;
     private import ScalarValues::*;
@@ -39,12 +22,8 @@ package memo_examples_gpca_pump_methodology_gpca_profiles {
     public import memo_architecture_implementation::*;
     public import memo_architecture_realization::*;
 
-    // Explicit means explicit. A methodology that names its assurance
-    // disciplines and stops there selects no rules at all, because rules
-    // live in their own packages. Before the flip an empty list read as
-    // "everything", which hid exactly this: the selection said nothing and
-    // the tools behaved as though it said everything. Cybersecurity is the
-    // discipline not imported.
+    // The assurance disciplines and the rule packages: rules live in their
+    // own packages, so a methodology that names only disciplines selects none.
     public import memo_core_common::*;
     public import memo_core_enumerations::*;
     public import memo_core_relationships::*;
@@ -69,13 +48,13 @@ package memo_examples_gpca_pump_methodology_gpca_profiles {
         ref :>> baseMethodology = mdDefaultDefinition;
         attribute :>> scopeMode = ScopeModeKind::explicit;
 
-        // Typed. The standards GPCA also names, ISO 14155, IEC 62366 and
-        // IEC 60601-1, have no RegulatoryStandard in the ontology yet, and the
-        // artifact kind "RiskManagementPlan" is no ArtifactKind literal; as
-        // strings they selected nothing and nothing said so.
         ref :>> includedStandard = (
             iso14971,
             iec62304,
+            iec62366_1,
+            iec60601_1,
+            iec60601_1_2,
+            iec60812,
             cfr21Part820,
             iso13485
         );

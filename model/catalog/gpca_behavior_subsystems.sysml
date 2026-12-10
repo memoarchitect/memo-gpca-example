@@ -237,44 +237,4 @@ package memo_examples_gpca_pump_gpca_behavior_subsystems {
         attribute :>> timeoutMs = 20 [milli*s];
         attribute :>> retryPolicy = "latched until acknowledged and condition cleared";
     }
-    // Illustrative: authored for this example, not the record of a real evaluation.
-    verification vcAuthoredCfnAggregateSensorStatus : VerificationCase {
-        @MemoIdentity { :>> providedId = "GP-VC-A01"; :>> label = "Verify aggregate sensor status"; }
-        attribute :>> methodKind = MemoVerificationMethodKind::test;
-        attribute :>> acceptanceCriteria = "'Aggregate sensor status' meets its specified behaviour across its range, including the fault cases";
-        subject verified : Base::Anything[*] = (fnAcquireSensors.cfnAggregateSensorStatus);
-    }
-    // Illustrative: authored for this example, not the record of a real evaluation.
-    verification vcAuthoredFnAcquireSensors : VerificationCase {
-        @MemoIdentity { :>> providedId = "GP-VC-A02"; :>> label = "Verify acquire sensor data"; }
-        attribute :>> methodKind = MemoVerificationMethodKind::test;
-        attribute :>> acceptanceCriteria = "'Acquire sensor data' meets its specified behaviour across its range, including the fault cases";
-        subject verified : Base::Anything[*] = (fnAcquireSensors);
-    }
-    // Illustrative: authored for this example, not the record of a real test run.
-    part evAuthoredVcAuthoredCfnAggregateSensorStatus : MemoEvidence {
-        attribute :>> evidenceKind = EvidenceKind::evidence;
-        @MemoIdentity { :>> providedId = "GP-EV-A01"; :>> label = "Verify aggregate sensor status report"; }
-        attribute :>> evidenceType = "test report";
-        attribute :>> resultSummary = "Illustrative result: the acceptance criteria are met.";
-    }
-    connection : ProducesEvidence connect vcAuthoredCfnAggregateSensorStatus to evAuthoredVcAuthoredCfnAggregateSensorStatus;
-    // Illustrative: authored for this example, not the record of a real test run.
-    part evAuthoredVcAuthoredFnAcquireSensors : MemoEvidence {
-        attribute :>> evidenceKind = EvidenceKind::evidence;
-        @MemoIdentity { :>> providedId = "GP-EV-A02"; :>> label = "Verify acquire sensor data report"; }
-        attribute :>> evidenceType = "test report";
-        attribute :>> resultSummary = "Illustrative result: the acceptance criteria are met.";
-    }
-    connection : ProducesEvidence connect vcAuthoredFnAcquireSensors to evAuthoredVcAuthoredFnAcquireSensors;
-    // Illustrative: authored for this example.
-    action fcAuthoredManagePower : FunctionalFlow {
-        @MemoIdentity { :>> providedId = "FC-A01"; :>> label = "Manage power chain"; }
-        attribute :>> flowCategory = FunctionalFlowKind::nominal;
-        attribute :>> safetyRelevant = true;
-        attribute :>> securityRelevant = false;
-        action fcsManagePower :> fnManagePower {
-            @MemoIdentity { :>> providedId = "FCS-A01"; :>> label = "Manage power chain step"; }
-        }
-    }
 }

@@ -1,2 +1,66 @@
-# memo-gpca-example
-memo-gpca-example
+# MEMO GPCA infusion pump example
+
+The complete, end-to-end [MEMO](https://github.com/memoarchitect/memo)
+reference model of a generic patient-controlled analgesia (GPCA) infusion
+pump: every layer populated, from intended use and clinical workflows through
+the ISO 14971 risk chain, architecture, requirements, verification and
+evidence.
+
+The focused examples that each explain one MEMO concept stay in the
+[memo repository](https://github.com/memoarchitect/memo/tree/main/examples).
+This repository holds the full model.
+
+## Start here
+
+Start with `ucDeliverPcaTherapy` in `model/catalog/gpca_operational.sysml`:
+
+1. The use case states the clinical goal.
+2. `wfPrepareAndStartTherapy`, `wfManageActiveTherapy`, and
+   `wfRespondToTherapyAlarm` are the workflows that support it.
+3. The operational scenarios select normal, alternate, exception, and recovery
+   paths through those workflows.
+4. The selected path connects to the explicit ISO 14971 chain
+   (`HazardCause` → `Hazard` → `SequenceOfEvents` →
+   `HazardousSituation` → `Harm`), initial and residual risk,
+   `RiskControlMeasure`, architecture, verification, and evidence.
+
+The walkthrough and case study are in the MEMO documentation:
+
+- [GPCA walkthrough](https://memoarchitect.com/memo/examples/gpca-walkthrough/)
+- [GPCA case study](https://memoarchitect.com/memo/case-studies/gpca/)
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `model/catalog/` | Canonical model elements, grouped by concern |
+| `model/catalog/viewpoints/` | Diagram and document views; each answers a review question |
+| `model/methodology/project.sysml` | Project entrypoint and method binding |
+| `methodology/` | The GPCA methodology: a tailoring of the MEMO default methodology for the non-networked prototype (no cybersecurity, no SOUP) |
+| `dhf/` | Design history file document templates |
+| `analysis/` | Python analysis samples over the model |
+| `memo.identity.yaml` | Element identity registry; commit it, never regenerate it |
+
+The GPCA methodology used to be published from the memo repository as
+`@memoarchitect/methodology-gpca`. It now lives here, beside the model that
+uses it.
+
+## Check the model
+
+With the `memo` CLI from
+[`@memoarchitect/tools`](https://www.npmjs.com/package/@memoarchitect/tools):
+
+```bash
+memo validate .
+```
+
+Open it in [meMO Architect](https://github.com/memoarchitect/memo-architect)
+with `memo-architect dev` from this folder.
+
+Use a MEMO release later than 0.26.2. Release 0.26.2 and earlier still ship
+this example and its methodology inside `@memoarchitect/ontology`, and the two
+copies collide.
+
+## Licence
+
+MIT, see `LICENSE`.

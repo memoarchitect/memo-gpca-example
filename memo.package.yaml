@@ -1,0 +1,7 @@
+name: gpca-pump
+version: 0.26.2
+description: "GPCA infusion pump: the complete MEMO reference model, with its tailored methodology."
+entrypoint: model/methodology/project.sysml
+include: [model, methodology]
+toolchain:
+  packager: internal

@@ -1,0 +1,8 @@
+
+# MEMO Architect: your own choices for this model
+memo.user.yaml
+
+# Build output
+.memo/
+node_modules/
+.DS_Store

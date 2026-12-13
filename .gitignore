@@ -6,3 +6,6 @@ memo.user.yaml
 .memo/
 node_modules/
 .DS_Store
+
+# Site built by scripts/build-site.sh
+_site/

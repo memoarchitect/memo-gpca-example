@@ -208,7 +208,7 @@ package memo_examples_gpca_pump_gpca_verification {
     verification vcAntiRefluxMechanism : VerificationCase {
         @MemoIdentity { :>> providedId = "VER-021"; :>> label = "Verify continuous reverse delivery prevention"; }
         attribute :>> methodKind = MemoVerificationMethodKind::test;
-        attribute :>> acceptanceCriteria = "During normal use and single fault condition, continuous reverse delivery is not possible (IEC 601-2-24 basis per GPCA safety requirements)";
+        attribute :>> acceptanceCriteria = "The pump never delivers backwards continuously, in normal use or with a single fault (basis IEC 601-2-24, via the GPCA safety requirements)";
         attribute :>> status = ElementStatusKind::approved;
 
         subject verified : Base::Anything[*] = (antiRefluxDesignControl);

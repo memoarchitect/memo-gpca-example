@@ -506,7 +506,7 @@ package memo_examples_gpca_pump_gpca_risk {
         attribute :>> severity = SeverityKind::serious;
         attribute :>> foreseeable = true;
         doc /* Drug or body fluid drawn backwards through the administration set (bleed back / reflux). */
-        @MemoIdentity { :>> sourceReference = "CITE-004: GIP Hazard Analysis v1.0 (2009), §2.4.1 HID 1.14 (improper flow: bleed back, reflux within device); CITE-008: GPCA Safety Requirements (2009), Reverse delivery (continuous reverse delivery shall not be possible, from IEC 601-2-24); CITE-001: CriSys GPCA System Requirements (2013), §4.1.5.2 (REQ 22)"; }
+        @MemoIdentity { :>> sourceReference = "CITE-004: GIP Hazard Analysis v1.0 (2009), §2.4.1 HID 1.14 (improper flow: bleed back, reflux within device); CITE-008: GPCA Safety Requirements (2009), Reverse delivery (the pump must never run backwards continuously; basis IEC 601-2-24); CITE-001: CriSys GPCA System Requirements (2013), §4.1.5.2 (REQ 22)"; }
     }
     item causeBleedBack : HazardCause {
         @MemoIdentity { :>> providedId = "CAUSE-020"; :>> label = "Bleed back reflux within device"; }
@@ -549,7 +549,7 @@ package memo_examples_gpca_pump_gpca_risk {
         attribute :>> controlKind = RiskControlKind::inherentSafeDesign;
         attribute :>> implementationKind = RiskControlImplementationKind::hardwareDesign;
         attribute :>> verificationStatus = "planned";
-        @MemoIdentity { :>> sourceReference = "CITE-008: GPCA Safety Requirements (2009), Reverse delivery (during normal use and/or single fault condition, continuous reverse delivery shall not be possible; from IEC 601-2-24)"; }
+        @MemoIdentity { :>> sourceReference = "CITE-008: GPCA Safety Requirements (2009), Reverse delivery (no continuous backward delivery, in normal use or with a single fault; basis IEC 601-2-24)"; }
     }
     part riskAfterReverse : ResidualRisk {
         @MemoIdentity { :>> providedId = "RISK-A-006"; :>> label = "Reverse delivery residual risk"; }

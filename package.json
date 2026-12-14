@@ -1,0 +1,12 @@
+{
+  "name": "memo-gpca-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "@memoarchitect/architect": "0.26.2",
+    "@memoarchitect/tools": "0.26.2"
+  }
+}

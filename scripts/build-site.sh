@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Build the site GitHub Pages serves for this repository, into _site/ (or the folder given):
+# Build the static MEMO dashboard site for GitHub Pages into _site/ (or the folder given):
 #
-#   index.html    links to the two below
-#   architect/    the model in MEMO Architect, read-only
-#   viewer/       the model in the MEMO viewer
+#   index.html    MEMO-styled static dashboard
+#   architect/    Read-only MEMO Architect (standalone)
+#   viewer/       Dedicated companion book viewer
+#   repl/         Static browser-side SysML Query REPL
 #
-# Each is a folder of its own, so each can change without the other.
 # MEMO_ARCHITECT is the memo-architect command to run; the default is the one on PATH.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -15,6 +15,9 @@ rm -rf "$out" && mkdir -p "$out" && out="$(cd "$out" && pwd)"
 architect="${MEMO_ARCHITECT:-memo-architect}"
 export MEMO_TOOLCHAIN_COMPILER=sysml-toolkit
 
-$architect build --standalone --output "$out/architect"
-$architect view --output "$out/viewer" .
-cp pages/index.html "$out/index.html"
+$architect site \
+  --output "$out" \
+  --title "GPCA Infusion Pump" \
+  --subtitle "Complete MEMO reference model of a generic patient-controlled analgesia infusion pump: clinical workflows, ISO 14971 risk chain, architecture, requirements, and verification." \
+  --repo "https://github.com/memoarchitect/memo-gpca-example" \
+  .

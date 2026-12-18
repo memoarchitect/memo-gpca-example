@@ -10,6 +10,12 @@ The focused examples that each explain one MEMO concept stay in the
 [memo repository](https://github.com/memoarchitect/memo/tree/main/examples).
 This repository holds the full model.
 
+## Read the pump books
+
+Open this folder in a Books-enabled build of MEMO Architect. In **Books**, choose **GPCA Pump Architecture** for the system boundary, clinical workflow, functions and implementation. Follow the bolus request into the logical design. Return to **All books** and open **GPCA Safety and Verification** to check the related requirement, risk controls and verification.
+
+Choose **Tiles** to compare viewpoints or **Book** for the write-up and diagram. The two shared `dashboards/viewpoint-book-*.md` files record the selected IDs. Edit diagrams in the source model so every use stays current.
+
 ## Start here
 
 Start with `ucDeliverPcaTherapy` in `model/catalog/gpca_operational.sysml`:

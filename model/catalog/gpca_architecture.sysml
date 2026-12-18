@@ -5,6 +5,7 @@ package memo_examples_gpca_pump_gpca_architecture {
 
 
     part def GpcaPumpSystem specializes memo_architecture_logical_structure::System {
+        @MemoIdentity { :>> label = "GPCA Infusion Pump"; }
         attribute :>> systemBoundaryDescription = "The general-purpose infusion pump: its logical decomposition; the device hardware and software realize it.";
         // ── Logical components ──────────────────────────────────────
         part lcTherapyControl : LogicalComponent {

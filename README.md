@@ -1,30 +1,59 @@
 # MEMO GPCA infusion pump example
 
-The complete, end-to-end [MEMO](https://github.com/memoarchitect/memo)
+This repository holds a complete [MEMO](https://github.com/memoarchitect/memo)
 reference model of a generic patient-controlled analgesia (GPCA) infusion
-pump: every layer populated, from intended use and clinical workflows through
-the ISO 14971 risk chain, architecture, requirements, verification and
-evidence.
+pump. The model fills every layer: intended use, clinical workflows, the
+ISO 14971 risk chain, architecture, requirements, verification and evidence.
 
-The focused examples that each explain one MEMO concept stay in the
-[memo repository](https://github.com/memoarchitect/memo/tree/main/examples).
-This repository holds the full model.
+The memo repository keeps the
+[focused examples](https://github.com/memoarchitect/memo/tree/main/examples).
+Each of them explains one MEMO concept. This repository holds the full model.
+
+## See it live
+
+GitHub Pages publishes the model after each change to `main`:
+
+| URL | What it shows |
+|---|---|
+| [memoarchitect.com/memo-gpca-example](https://memoarchitect.com/memo-gpca-example/) | The dashboard of the model |
+| [memoarchitect.com/memo-gpca-example/architect](https://memoarchitect.com/memo-gpca-example/architect/) | A read-only MEMO Architect with the model |
+| [memoarchitect.com/memo-gpca-example/viewer](https://memoarchitect.com/memo-gpca-example/viewer/) | The book viewer |
+| [memoarchitect.com/memo-gpca-example/repl](https://memoarchitect.com/memo-gpca-example/repl/) | A SysML query console that runs in the browser |
+
+The site uses the latest MEMO Architect release on npm.
+
+## Read the pump books
+
+1. Open this folder in MEMO Architect 0.30.0 or later.
+2. In **Books**, choose **GPCA Pump Architecture**. This book shows the
+   system boundary, the clinical workflow, the functions and the
+   implementation.
+3. Follow the bolus request into the logical design.
+4. Go back to **All books** and open **GPCA Safety and Verification**. This
+   book shows the related requirement, the risk controls and the
+   verification.
+
+Choose **Tiles** to compare viewpoints. Choose **Book** to read the text with
+the diagram. The two `dashboards/viewpoint-book-*.md` files record the
+selected IDs. Edit a diagram in the source model, so that each use of it
+stays current.
 
 ## Start here
 
 Start with `ucDeliverPcaTherapy` in `model/catalog/gpca_operational.sysml`:
 
 1. The use case states the clinical goal.
-2. `wfPrepareAndStartTherapy`, `wfManageActiveTherapy`, and
-   `wfRespondToTherapyAlarm` are the workflows that support it.
-3. The operational scenarios select normal, alternate, exception, and recovery
+2. The workflows `wfPrepareAndStartTherapy`, `wfManageActiveTherapy` and
+   `wfRespondToTherapyAlarm` support the use case.
+3. The operational scenarios select normal, alternate, exception and recovery
    paths through those workflows.
-4. The selected path connects to the explicit ISO 14971 chain
+4. The selected path connects to the ISO 14971 chain
    (`HazardCause` → `Hazard` → `SequenceOfEvents` →
-   `HazardousSituation` → `Harm`), initial and residual risk,
-   `RiskControlMeasure`, architecture, verification, and evidence.
+   `HazardousSituation` → `Harm`). The chain continues to initial and
+   residual risk, `RiskControlMeasure`, architecture, verification and
+   evidence.
 
-The walkthrough and case study are in the MEMO documentation:
+The MEMO documentation has a walkthrough and a case study:
 
 - [GPCA walkthrough](https://memoarchitect.com/memo/examples/gpca-walkthrough/)
 - [GPCA case study](https://memoarchitect.com/memo/case-studies/gpca/)
@@ -33,34 +62,50 @@ The walkthrough and case study are in the MEMO documentation:
 
 | Path | What it is |
 |---|---|
-| `model/catalog/` | Canonical model elements, grouped by concern |
-| `model/catalog/viewpoints/` | Diagram and document views; each answers a review question |
-| `model/methodology/project.sysml` | Project entrypoint and method binding |
-| `methodology/` | The GPCA methodology: a tailoring of the MEMO default methodology for the non-networked prototype (no cybersecurity, no SOUP) |
-| `dhf/` | Design history file document templates |
-| `analysis/` | Python analysis samples over the model |
-| `memo.identity.yaml` | Element identity registry; commit it, never regenerate it |
-
-The GPCA methodology used to be published from the memo repository as
-`@memoarchitect/methodology-gpca`. It now lives here, beside the model that
-uses it.
+| `model/catalog/` | The model elements, grouped by concern |
+| `model/catalog/viewpoints/` | Diagram and document views. Each view answers one review question |
+| `model/methodology/project.sysml` | The project entry point and the method binding |
+| `methodology/` | The GPCA methodology. It tailors the MEMO default methodology for the prototype, which has no network: no cybersecurity and no SOUP |
+| `dhf/` | Templates for the design history file |
+| `analysis/` | Python analysis samples that read the model |
+| `memo.identity.yaml` | The element identity registry. Commit it. Do not generate it again |
 
 ## Check the model
 
-With the `memo` CLI from
-[`@memoarchitect/tools`](https://www.npmjs.com/package/@memoarchitect/tools):
+1. Install the `memo` command from
+   [`@memoarchitect/tools`](https://www.npmjs.com/package/@memoarchitect/tools).
+2. Run this command in this folder:
 
-```bash
-memo validate .
-```
+   ```bash
+   memo validate .
+   ```
 
-Open it in [meMO Architect](https://github.com/memoarchitect/memo-architect)
-with `memo-architect dev` from this folder.
+3. To open the model in
+   [MEMO Architect](https://github.com/memoarchitect/memo-architect), run
+   `memo-architect dev` in this folder.
 
-Use a MEMO release later than 0.26.2. Release 0.26.2 and earlier still ship
-this example and its methodology inside `@memoarchitect/ontology`, and the two
-copies collide.
+Use MEMO 0.27.0 or later. MEMO 0.26.2 and earlier also contain this example
+and its methodology in `@memoarchitect/ontology`, and the two copies collide.
+
+## Run the repository tests
+
+The repository pins MEMO Tools 0.30.1 and MEMO Architect 0.30.0.
+
+1. In the repository root, run `npm install`.
+2. Run `npm test`.
+
+The tests use the compiler in `MEMO_TEST_COMPILER`. If that variable is
+empty, they use `MEMO_TOOLCHAIN_COMPILER`, then the recommended compiler. To
+get the same result as CI:
+
+1. Extract the SysML Toolkit 0.13.1 WASM package.
+2. Set `MEMO_SYSML_TOOLKIT_WASM` to the extracted package.
+3. Run this command:
+
+   ```bash
+   MEMO_TEST_COMPILER=sysml-toolkit MEMO_TOOLCHAIN_COMPILER=sysml-toolkit npm test
+   ```
 
 ## Licence
 
-MIT, see `LICENSE`.
+MIT. See `LICENSE`.

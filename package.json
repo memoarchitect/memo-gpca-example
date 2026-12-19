@@ -6,7 +6,7 @@
     "test": "node --test tests/*.test.mjs"
   },
   "devDependencies": {
-    "@memoarchitect/architect": "0.26.3",
-    "@memoarchitect/tools": "0.26.3"
+    "@memoarchitect/architect": "0.30.0",
+    "@memoarchitect/tools": "0.30.1"
   }
 }

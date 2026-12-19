@@ -3,13 +3,11 @@ package memo_examples_gpca_pump_viewpoints_verification_views_verification_verif
     private import ScalarValues::*;
 
 
-    view gpcaVerificationCoverageView : MemoDiagramView {
+    view gpcaVerificationCoverageView : MemoRequirementsTraceView {
         expose memo_examples_gpca_pump_viewpoints_verification_views_verification_verification_coverage_view::*;
         @MemoIdentity { :>> providedId = "VIEW-VER-101"; :>> label = "GPCA_VerificationCoverageView"; :>> shortDescription = "Requirements and risk controls against verification cases, validation cases, and evidence."; }
         attribute :>> outputKind = (ViewOutputKind::matrix);
         attribute :>> presentationKind = (PresentationKind::traceMatrix);
-        attribute :>> viewKind = DiagramViewKind::grid;
-        attribute :>> diagramType = "req";
         attribute :>> dataSourceDescription = "VerifiedBy, Validates, and ProducesEvidence links in the GPCA model";
         attribute :>> autoPopulate = true;
         attribute :>> queryDescription = "Every risk control measure, the verification and validation cases that test it, and the evidence each case produced.";

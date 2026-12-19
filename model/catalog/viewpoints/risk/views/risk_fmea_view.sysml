@@ -3,14 +3,12 @@ package memo_examples_gpca_pump_viewpoints_risk_views_risk_fmea_view {
     private import ScalarValues::*;
 
 
-    view gpcaFmeaView : MemoDiagramView {
+    view gpcaFmeaView : MemoFmeaView {
         expose memo_examples_gpca_pump_viewpoints_risk_views_risk_fmea_view::*;
         attribute depth = 2;
         @MemoIdentity { :>> providedId = "VIEW-RISK-102"; :>> label = "GPCA_FmeaView"; :>> shortDescription = "Failure modes with causes, effects, detection, RPN, and the overdose fault tree."; }
         attribute :>> outputKind = (ViewOutputKind::table);
         attribute :>> presentationKind = (PresentationKind::riskTable);
-        attribute :>> viewKind = DiagramViewKind::grid;
-        attribute :>> diagramType = "fmea";
         attribute :>> dataSourceDescription = "GPCA FMEA worksheet, failure modes, fault tree events, gates, and cut sets";
         attribute :>> autoPopulate = true;
         attribute :>> queryDescription = "Include FMEA worksheet rows and the overdose fault tree structure.";

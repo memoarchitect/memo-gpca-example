@@ -6,7 +6,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path';
 import { describe, it, before } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
-    RECOMMENDED_COMPILER,
+    DiagramKind, ContextSide, RECOMMENDED_COMPILER,
     buildEffectiveScope,
     deriveModelViews,
     isPackageInScope,
@@ -129,7 +129,7 @@ describe('GPCA compiled model, methodology, and views', () => {
             assert.ok(d.viewKind, `GPCA view "${d.name}" must resolve to a spec view kind`);
             assert.equal(isViewKind(d.viewKind), true, `"${d.viewKind}" is not a spec view kind`);
         }
-        assert.deepEqual(validateViews(project.model), []);
+        assert.deepEqual(validateViews(project.model, project.registries.kindRegistry, project.registries.relationshipRegistry), []);
 
         const decomp = diagrams.find(d => d.name === 'GPCA_SystemDecompositionView');
         assert.ok(decomp);
@@ -148,7 +148,24 @@ describe('GPCA compiled model, methodology, and views', () => {
         const actionFlow = diagrams.find(d => d.name === 'GPCA_InfusionDeliveryActionFlowView');
         assert.ok(actionFlow);
         assert.equal(actionFlow.viewKind, 'actionflow');
-        assert.equal(actionFlow.diagramType, 'afd');
+        assert.equal(actionFlow.diagramType, 'ffd');
+        assert.equal(actionFlow.diagramKind, DiagramKind.Activity);
+        assert.equal(diagrams.find(d => d.diagramType === 'seq')?.diagramKind, DiagramKind.Sequence);
+        assert.equal(diagrams.find(d => d.diagramType === 'stm')?.diagramKind, DiagramKind.StateMachine);
+        assert.equal(decomp.diagramKind, DiagramKind.Tree);
+        assert.equal(interconnect.diagramKind, DiagramKind.InternalBlock);
+        const context = diagrams.find(d => d.id === 'VIEW-CTX-101');
+        assert.equal(context.viewDefinition, 'MemoContextView');
+        assert.equal(context.diagramKind, DiagramKind.Context);
+        assert.deepEqual(context.relationshipTypes, ['InteractsInContext']);
+        const links = project.model.relationships.filter(edge => edge.type.toLowerCase() === 'interactsincontext'
+            && edge.targetId === context.properties.subjectElement);
+        assert.equal(links.length, 9);
+        assert.deepEqual(new Set(context.elementIds), new Set([context.properties.subjectElement, ...links.map(edge => edge.sourceId)]));
+        for (const link of links) {
+            assert.ok(Object.values(ContextSide).includes(link.attributes.contextSide.split('::').pop().replaceAll("'", '')));
+            assert.ok(link.attributes.interactionLabel);
+        }
 
         const browser = diagrams.find(d => d.name === 'GPCA_FunctionBrowserView');
         assert.ok(browser);

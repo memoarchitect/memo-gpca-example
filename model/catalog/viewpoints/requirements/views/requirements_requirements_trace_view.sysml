@@ -3,13 +3,11 @@ package memo_examples_gpca_pump_viewpoints_requirements_views_requirements_requi
     private import ScalarValues::*;
 
 
-    view gpcaRequirementsTraceView : MemoDiagramView {
+    view gpcaRequirementsTraceView : MemoRequirementsTraceView {
         expose memo_examples_gpca_pump_viewpoints_requirements_views_requirements_requirements_trace_view::*;
         @MemoIdentity { :>> providedId = "VIEW-REQ-101"; :>> label = "GPCA_RequirementsTraceabilityView"; :>> shortDescription = "Needs to system/software/hardware requirements to satisfying components and verification."; }
         attribute :>> outputKind = (ViewOutputKind::matrix);
         attribute :>> presentationKind = (PresentationKind::traceMatrix);
-        attribute :>> viewKind = DiagramViewKind::grid;
-        attribute :>> diagramType = "req";
         attribute :>> dataSourceDescription = "GPCA requirements with DerivesFrom, SatisfiedBy, and VerifiedBy links";
         attribute :>> autoPopulate = false;
         attribute :>> queryDescription = "The stakeholder needs, the risk-driven extension requirements derived from them, and the cases that verify each.";

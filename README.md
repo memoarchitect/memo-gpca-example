@@ -99,7 +99,7 @@ and its methodology in `@memoarchitect/ontology`, and the two copies collide.
 
 ## Run the repository tests
 
-The repository pins MEMO Tools 0.30.1 and MEMO Architect 0.30.0.
+The repository pins MEMO Tools 0.30.1 and MEMO Architect 0.30.2.
 
 1. In the repository root, run `npm install`.
 2. Run `npm test`.

@@ -3,13 +3,10 @@ package memo_examples_gpca_pump_viewpoints_physical_views_physical_physical_bom_
     private import ScalarValues::*;
 
 
-    view gpcaPhysicalBomView : MemoDiagramView {
+    view gpcaPhysicalBomView : MemoGridView {
         expose memo_examples_gpca_pump_viewpoints_physical_views_physical_physical_bom_view::*;
         @MemoIdentity { :>> providedId = "VIEW-PHY-101"; :>> label = "GPCA_PhysicalBomView"; :>> shortDescription = "Hardware assemblies, processing node, physical ports, and part numbers."; }
         attribute :>> outputKind = (ViewOutputKind::table);
-        attribute :>> presentationKind = (PresentationKind::blockDiagram);
-        attribute :>> viewKind = DiagramViewKind::grid;
-        attribute :>> diagramType = "bdd";
         attribute :>> dataSourceDescription = "GPCA hardware assemblies, processing node, and physical ports";
         attribute :>> autoPopulate = true;
         attribute :>> queryDescription = "The device assembly and its physical parts, the controller and its memory (UMN Fig 2.2).";

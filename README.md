@@ -32,9 +32,16 @@ The site uses the latest MEMO Architect release on npm.
 | [memoarchitect.com/memo-gpca-example](https://memoarchitect.com/memo-gpca-example/) | The live GPCA infusion pump model in a read-only Architect |
 | [memoarchitect.com/memo-surgical-robotics-example](https://memoarchitect.com/memo-surgical-robotics-example/) | The live surgical robot and robot cell models in a read-only Architect |
 
+## Explore the pump
+
+Choose **Explore → Behavior → Context diagram** to see the nine interactions
+across the pump boundary. Select **Functional flows** to follow the infusion
+delivery steps. The same flow appears in the functional chapter of **GPCA
+Pump Architecture**, alongside the function browser and allocation table.
+
 ## Read the pump books
 
-1. Open this folder in MEMO Architect 0.30.0 or later.
+1. Open this folder in MEMO Architect 0.30.3 or later.
 2. In **Books**, choose **GPCA Pump Architecture**. This book shows the
    system boundary, the clinical workflow, the functions and the
    implementation.
@@ -94,12 +101,12 @@ The MEMO documentation has a walkthrough and a case study:
    [MEMO Architect](https://github.com/memoarchitect/memo-architect), run
    `memo-architect dev` in this folder.
 
-Use MEMO 0.27.0 or later. MEMO 0.26.2 and earlier also contain this example
+Use MEMO 0.30.2 or later for the typed views. MEMO 0.26.2 and earlier also contain this example
 and its methodology in `@memoarchitect/ontology`, and the two copies collide.
 
 ## Run the repository tests
 
-The repository pins MEMO Tools 0.30.1 and MEMO Architect 0.30.2.
+The repository pins MEMO Tools 0.30.2 and MEMO Architect 0.30.3.
 
 1. In the repository root, run `npm install`.
 2. Run `npm test`.

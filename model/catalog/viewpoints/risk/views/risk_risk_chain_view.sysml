@@ -4,14 +4,12 @@ package memo_examples_gpca_pump_viewpoints_risk_views_risk_risk_chain_view {
     private import ScalarValues::*;
 
 
-    view gpcaRiskChainView : MemoDiagramView {
+    view gpcaRiskChainView : MemoRiskView {
         expose memo_examples_gpca_pump_viewpoints_risk_views_risk_risk_chain_view::*;
         @MemoIdentity { :>> providedId = "VIEW-RISK-101"; :>> label = "GPCA_RiskChainView"; :>> shortDescription = "The opioid over-infusion chain, ISO 14971 left to right: causes, hazard, sequence, situation, harm and risk, with the controls below."; }
         doc /* Opioid over-infusion, under-infusion, air embolism, misprogramming, free-flow, reverse-delivery, and VTBI over-infusion causal trees (GIIP cause-source structure): categorized causes converging on each hazard, sequences of events, hazardous situations, harms, risk estimates, controls, and residual evaluations. */
         attribute :>> outputKind = (ViewOutputKind::diagram);
         attribute :>> presentationKind = (PresentationKind::blockDiagram);
-        attribute :>> viewKind = DiagramViewKind::general;
-        attribute :>> diagramType = "risk";
         attribute :>> dataSourceDescription = "GPCA risk layer and TracesRisk/MitigatesHazard links";
         attribute :>> autoPopulate = false;
         attribute :>> queryDescription = "The over-infusion hazard with its causes, sequence, situation, harm, initial risk and controls; the other six chains are in the risk tables.";

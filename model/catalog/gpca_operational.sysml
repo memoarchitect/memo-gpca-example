@@ -154,10 +154,10 @@ package memo_examples_gpca_pump_gpca_operational {
 
     part wfPrepareAndStartTherapy : OperationalWorkflow {
         @MemoIdentity { :>> label = "Prepare and start therapy"; }
+        attribute :>> preCondition = "pump in IDLE; patient identified; prescription issued";
+        attribute :>> postCondition = "basal infusion running at the confirmed prescription";
         action osStartTherapy : OperativeScenario {
             @MemoIdentity { :>> providedId = "OS-007"; :>> label = "Prepare and start therapy"; }
-            attribute :>> preCondition = "pump in IDLE; patient identified; prescription issued";
-            attribute :>> postCondition = "basal infusion running at the confirmed prescription";
             attribute :>> pathSummary = "Prescriber orders therapy > nurse loads and primes the reservoir > nurse programs the prescription, checked against the drug library, and confirms it > nurse starts infusion.";
             @MemoIdentity { :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), §2.2 Main GPCA System Functions"; }
 
@@ -171,10 +171,10 @@ package memo_examples_gpca_pump_gpca_operational {
     }
     part wfManageActiveTherapy : OperationalWorkflow {
         @MemoIdentity { :>> label = "Manage active therapy"; }
+        attribute :>> preCondition = "prescription issued, reservoir loaded";
+        attribute :>> postCondition = "therapy completed and stopped by clinician";
         action osNominalTherapy : OperativeScenario {
             @MemoIdentity { :>> providedId = "OS-001"; :>> label = "Nominal therapy session"; }
-            attribute :>> preCondition = "prescription issued, reservoir loaded";
-            attribute :>> postCondition = "therapy completed and stopped by clinician";
             attribute :>> pathSummary = "Prescribe > load reservoir > program and confirm > start basal > patient boluses within limits > stop therapy > review log.";
             @MemoIdentity { :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), §2.2 Main GPCA System Functions"; }
 

@@ -389,7 +389,7 @@ package memo_examples_gpca_pump_gpca_trace {
     connection : TracesRisk connect causePumpCalibration to overdoseHazard;
     connection : TracesRisk connect overdoseHazard to seqFrequentBolus;
     connection : TracesRisk connect seqFrequentBolus to hsExcessInfusion;
-    connection : TracesRisk connect hsExcessInfusion to harmRespiratoryDepression;
+    connection : LeadsToHarm connect hsExcessInfusion to harmRespiratoryDepression;
     connection : EstimatedFor connect riskBefore to harmRespiratoryDepression;
     connection : AssessedAgainst connect riskBefore to riskMatrix;
     connection : Mitigates connect lockoutControl to overdoseHazard { attribute :>> mitigationKind = MitigationKind::hazard; }
@@ -407,7 +407,7 @@ package memo_examples_gpca_pump_gpca_trace {
     connection : TracesRisk connect causeFlowRateTooLow to underdoseHazard;
     connection : TracesRisk connect underdoseHazard to seqOcclusion;
     connection : TracesRisk connect seqOcclusion to hsInterruptedTherapy;
-    connection : TracesRisk connect hsInterruptedTherapy to harmUntreatedPain;
+    connection : LeadsToHarm connect hsInterruptedTherapy to harmUntreatedPain;
     connection : EstimatedFor connect riskBeforeUnderdose to harmUntreatedPain;
     connection : AssessedAgainst connect riskBeforeUnderdose to riskMatrix;
     connection : Mitigates connect occlusionAlarmControl to underdoseHazard { attribute :>> mitigationKind = MitigationKind::hazard; }
@@ -424,7 +424,7 @@ package memo_examples_gpca_pump_gpca_trace {
     connection : TracesRisk connect causeAirSensorSilent to airEmbolismHazard;
     connection : TracesRisk connect airEmbolismHazard to seqAirInLine;
     connection : TracesRisk connect seqAirInLine to hsAirTowardPatient;
-    connection : TracesRisk connect hsAirTowardPatient to harmAirEmbolism;
+    connection : LeadsToHarm connect hsAirTowardPatient to harmAirEmbolism;
     connection : EstimatedFor connect riskBeforeAir to harmAirEmbolism;
     connection : AssessedAgainst connect riskBeforeAir to riskMatrix;
     connection : Mitigates connect airDetectionControl to airEmbolismHazard { attribute :>> mitigationKind = MitigationKind::hazard; }
@@ -439,7 +439,7 @@ package memo_examples_gpca_pump_gpca_trace {
     connection : TracesRisk connect causePumpRevertsToDefaults to wrongDoseHazard;
     connection : TracesRisk connect wrongDoseHazard to seqMisprogram;
     connection : TracesRisk connect seqMisprogram to hsWrongTherapy;
-    connection : TracesRisk connect hsWrongTherapy to harmRespiratoryDepression;
+    connection : LeadsToHarm connect hsWrongTherapy to harmRespiratoryDepression;
     connection : EstimatedFor connect riskBeforeWrongDose to hsWrongTherapy;
     connection : AssessedAgainst connect riskBeforeWrongDose to riskMatrix;
     connection : Mitigates connect drugLibraryControl to wrongDoseHazard { attribute :>> mitigationKind = MitigationKind::hazard; }
@@ -451,7 +451,7 @@ package memo_examples_gpca_pump_gpca_trace {
     connection : TracesRisk connect causeDoorOpenedDuringInfusion to freeFlowHazard;
     connection : TracesRisk connect freeFlowHazard to seqFreeFlow;
     connection : TracesRisk connect seqFreeFlow to hsFreeFlow;
-    connection : TracesRisk connect hsFreeFlow to harmRespiratoryDepression;
+    connection : LeadsToHarm connect hsFreeFlow to harmRespiratoryDepression;
     connection : EstimatedFor connect riskBeforeFreeFlow to hsFreeFlow;
     connection : AssessedAgainst connect riskBeforeFreeFlow to riskMatrix;
     connection : Mitigates connect freeFlowValveControl to freeFlowHazard { attribute :>> mitigationKind = MitigationKind::hazard; }
@@ -463,7 +463,7 @@ package memo_examples_gpca_pump_gpca_trace {
     connection : TracesRisk connect causeBleedBack to reverseDeliveryHazard;
     connection : TracesRisk connect reverseDeliveryHazard to seqReverseDelivery;
     connection : TracesRisk connect seqReverseDelivery to hsReverseFlow;
-    connection : TracesRisk connect hsReverseFlow to harmUntreatedPain;
+    connection : LeadsToHarm connect hsReverseFlow to harmUntreatedPain;
     connection : EstimatedFor connect riskBeforeReverse to harmUntreatedPain;
     connection : AssessedAgainst connect riskBeforeReverse to riskMatrix;
     connection : Mitigates connect reverseDeliveryPauseControl to reverseDeliveryHazard { attribute :>> mitigationKind = MitigationKind::hazard; }
@@ -476,7 +476,7 @@ package memo_examples_gpca_pump_gpca_trace {
     connection : TracesRisk connect causeStaleDrugLibrary to vtbiOverInfusionHazard;
     connection : TracesRisk connect vtbiOverInfusionHazard to seqVtbiExceeded;
     connection : TracesRisk connect seqVtbiExceeded to hsVtbiExceeded;
-    connection : TracesRisk connect hsVtbiExceeded to harmRespiratoryDepression;
+    connection : LeadsToHarm connect hsVtbiExceeded to harmRespiratoryDepression;
     connection : EstimatedFor connect riskBeforeVtbi to harmRespiratoryDepression;
     connection : AssessedAgainst connect riskBeforeVtbi to riskMatrix;
     connection : Mitigates connect vtbiLimitPauseControl to vtbiOverInfusionHazard { attribute :>> mitigationKind = MitigationKind::hazard; }

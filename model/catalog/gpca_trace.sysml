@@ -52,6 +52,50 @@ package memo_examples_gpca_pump_gpca_trace {
     connection : AppliesInContext connect hospitalWardContext to entityGpcaPump;
     connection : AppliesInContext connect hospitalWardContext to entityHospital;
 
+    // ── Pump boundary (pump context view) ───────────────────────
+    // Only what meets the pump itself, one link each, always from the participant
+    // to the pump. The wider figure above also shows links that pass it by.
+    connection patientInteractsWithPump : InteractsInContext connect actorPatient to entityGpcaPump {
+        attribute :>> contextSide = ContextSideKind::'actor';
+        attribute :>> interactionLabel = "Requests bolus doses";
+    }
+    connection nurseInteractsWithPump : InteractsInContext connect actorNurse to entityGpcaPump {
+        attribute :>> contextSide = ContextSideKind::'actor';
+        attribute :>> interactionLabel = "Programs therapy and responds to alarms";
+    }
+    connection prescriberInteractsWithPump : InteractsInContext connect actorPrescriber to entityGpcaPump {
+        attribute :>> contextSide = ContextSideKind::'actor';
+        attribute :>> interactionLabel = "Prescribes the therapy";
+    }
+    connection pharmacistInteractsWithPump : InteractsInContext connect actorPharmacist to entityGpcaPump {
+        attribute :>> contextSide = ContextSideKind::'actor';
+        attribute :>> interactionLabel = "Prepares the drug reservoir";
+    }
+    connection technicianInteractsWithPump : InteractsInContext connect actorTechnician to entityGpcaPump {
+        attribute :>> contextSide = ContextSideKind::'actor';
+        attribute :>> interactionLabel = "Services the device";
+    }
+    connection pharmacyDbInteractsWithPump : InteractsInContext connect entityPharmacyDb to entityGpcaPump {
+        attribute :>> contextSide = ContextSideKind::externalSystem;
+        attribute :>> interactionLabel = "Provides drug safe values";
+    }
+    connection drugReservoirInteractsWithPump : InteractsInContext connect entityDrugReservoir to entityGpcaPump {
+        attribute :>> contextSide = ContextSideKind::externalSystem;
+        attribute :>> interactionLabel = "Supplies the drug";
+    }
+    connection needleInteractsWithPump : InteractsInContext connect entityNeedle to entityGpcaPump {
+        attribute :>> contextSide = ContextSideKind::externalSystem;
+        attribute :>> interactionLabel = "Receives the drug for infusion";
+    }
+    connection powerInteractsWithPump : InteractsInContext connect entityPowerInfrastructure to entityGpcaPump {
+        attribute :>> contextSide = ContextSideKind::externalSystem;
+        attribute :>> interactionLabel = "Provides mains power";
+    }
+    connection wardInteractsWithPump : InteractsInContext connect hospitalWardContext to entityGpcaPump {
+        attribute :>> contextSide = ContextSideKind::environment;
+        attribute :>> interactionLabel = "Is the setting of use";
+    }
+
     // Actor participation (use case view): native `actor`, nested in
     // ucDeliverPcaTherapy's own body in gpca_operational.sysml.
 

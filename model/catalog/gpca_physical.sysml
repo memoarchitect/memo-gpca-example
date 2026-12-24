@@ -21,5 +21,5 @@ package memo_examples_gpca_pump_gpca_physical {
         attribute :>> environmentKind = "cyclic executive";
         attribute :>> osOrRtos = "bare-metal cyclic executive, 20 ms base step";
     }
-    allocation mainCyclicExecutiveDeployment : DeployedOn allocate mainCyclicExecutive to mainController;
+    allocation mainCyclicExecutiveDeployment : RunsOn allocate mainCyclicExecutive to mainController;
 }

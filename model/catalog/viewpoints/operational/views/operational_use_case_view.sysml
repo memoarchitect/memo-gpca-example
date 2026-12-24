@@ -4,15 +4,13 @@ package memo_examples_gpca_pump_viewpoints_operational_views_operational_use_cas
     private import ScalarValues::*;
 
 
-    view gpcaUseCaseView : MemoDiagramView {
+    view gpcaUseCaseView : MemoUseCaseView {
         expose memo_examples_gpca_pump_viewpoints_operational_views_operational_use_case_view::*;
         attribute depth = 2;
         @MemoIdentity { :>> providedId = "VIEW-OPS-101"; :>> label = "GPCA_UseCaseView"; :>> shortDescription = "Actors connected to the patient-controlled analgesia use case."; }
         doc /* Connects the nurse, patient, prescriber, and pharmacist to the patient-controlled analgesia use case. */
         attribute :>> outputKind = (ViewOutputKind::diagram);
         attribute :>> presentationKind = (PresentationKind::custom);
-        attribute :>> viewKind = DiagramViewKind::general;
-        attribute :>> diagramType = "ucd";
         attribute :>> dataSourceDescription = "GPCA use case and participating context actors";
         attribute :>> autoPopulate = true;
         attribute :>> queryDescription = "Include actors, use cases, and their participation relationships.";

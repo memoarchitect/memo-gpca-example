@@ -330,25 +330,25 @@ package memo_examples_gpca_pump_gpca_trace {
     allocate fnSelfTest to gpcaSoftware.systemMonitor;
     // ── Deployment, hosting, and interface realization ──────────
     // Software reaches the hardware as a built image on the processor that
-    // runs it: modules build into the image, the image deploys to the MCU.
+    // runs it: modules are packaged in the image, the image is deployed on the MCU.
     // --8<-- [start:deployment]
     part gpcaFirmwareImage : SoftwareDeploymentUnit {
         @MemoIdentity { :>> providedId = "DU-001"; :>> label = "GPCAFirmwareImage"; }
         attribute :>> unitKind = "firmware image";
         attribute :>> version = "2.0.0";
     }
-    allocation : BuildsInto allocate gpcaSoftware.tlm to gpcaFirmwareImage;
-    allocation : BuildsInto allocate gpcaSoftware.config to gpcaFirmwareImage;
-    allocation : BuildsInto allocate gpcaSoftware.alarm to gpcaFirmwareImage;
-    allocation : BuildsInto allocate gpcaSoftware.logging to gpcaFirmwareImage;
-    allocation : BuildsInto allocate gpcaSoftware.infusionMgr to gpcaFirmwareImage;
-    allocation : BuildsInto allocate gpcaSoftware.systemMonitor to gpcaFirmwareImage;
-    allocation : BuildsInto allocate gpcaSoftware.systemStatus to gpcaFirmwareImage;
-    allocation : BuildsInto allocate gpcaSoftware.outputBus to gpcaFirmwareImage;
-    allocation gpcaSoftwareDeployment : DeploysTo allocate gpcaFirmwareImage to mainController {
+    allocation : PackagedIn allocate gpcaSoftware.tlm to gpcaFirmwareImage;
+    allocation : PackagedIn allocate gpcaSoftware.config to gpcaFirmwareImage;
+    allocation : PackagedIn allocate gpcaSoftware.alarm to gpcaFirmwareImage;
+    allocation : PackagedIn allocate gpcaSoftware.logging to gpcaFirmwareImage;
+    allocation : PackagedIn allocate gpcaSoftware.infusionMgr to gpcaFirmwareImage;
+    allocation : PackagedIn allocate gpcaSoftware.systemMonitor to gpcaFirmwareImage;
+    allocation : PackagedIn allocate gpcaSoftware.systemStatus to gpcaFirmwareImage;
+    allocation : PackagedIn allocate gpcaSoftware.outputBus to gpcaFirmwareImage;
+    allocation gpcaSoftwareDeployment : DeployedOn allocate gpcaFirmwareImage to mainController {
         attribute :>> deploymentKind = DeploymentKind::embedded;
     }
-    allocation : HostedBy allocate mainController to gpcaDevice.controllerBoard;
+    connection : ContainsPart connect gpcaDevice.controllerBoard to mainController;
     #refinement dependency sensorInputInterface to hwSoftwareBus;
     #refinement dependency actuatorCommandInterface to pumpMotorDrive;
     // --8<-- [end:deployment]

@@ -242,7 +242,7 @@ package memo_examples_gpca_pump_gpca_architecture {
     // sensor and actuator wrappers. MEMO does not nest it there: gpcaDevice is
     // a PhysicalAssembly, and software on hardware is DEPLOYMENT, which
     // gpcaSoftwareDeployment (gpca_trace) records: the firmware image deploys
-    // to mainController, which controllerBoard hosts. A
+    // to mainController, which controllerBoard contains. A
     // physical assembly containing the software system says the same thing a
     // second time as containment, which CR-ONT-079 rejects. The sensor-to-software
     // and software-to-actuator flows are written at package level.

@@ -3,14 +3,12 @@ package memo_examples_gpca_pump_viewpoints_functional_views_functional_function_
     private import ScalarValues::*;
 
 
-    view gpcaFunctionAllocationView : MemoDiagramView {
+    view gpcaFunctionAllocationView : MemoAllocationView {
         expose memo_examples_gpca_pump_viewpoints_functional_views_functional_function_allocation_view::*;
         attribute depth = 2;
         @MemoIdentity { :>> providedId = "VIEW-FUN-102"; :>> label = "GPCA_FunctionAllocationView"; :>> shortDescription = "Allocation of logical functions to software components and hardware assemblies."; }
         attribute :>> outputKind = (ViewOutputKind::matrix);
         attribute :>> presentationKind = (PresentationKind::traceMatrix);
-        attribute :>> viewKind = DiagramViewKind::grid;
-        attribute :>> diagramType = "alloc";
         attribute :>> dataSourceDescription = "AllocatedTo links between functions and architecture elements";
         attribute :>> autoPopulate = true;
         attribute :>> queryDescription = "Include logical functions with their AllocatedTo targets.";

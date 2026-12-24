@@ -4,15 +4,13 @@ package memo_examples_gpca_pump_viewpoints_logical_views_logical_logical_archite
     private import ScalarValues::*;
 
 
-    view gpcaLogicalArchitectureView : MemoDiagramView {
+    view gpcaLogicalArchitectureView : MemoBlockDefinitionView {
         expose memo_examples_gpca_pump_viewpoints_logical_views_logical_logical_architecture_view::*;
         attribute depth = 1;
         @MemoIdentity { :>> providedId = "VIEW-LOG-001"; :>> label = "GPCA_LogicalArchitectureView"; :>> shortDescription = "Logical decomposition of the GPCA system."; }
         doc /* Product-specific logical architecture view that references the default logical architecture viewpoint and is intended for design description and architecture communication. */
         attribute :>> outputKind = (ViewOutputKind::diagram);
         attribute :>> presentationKind = (PresentationKind::blockDiagram);
-        attribute :>> viewKind = DiagramViewKind::general;
-        attribute :>> diagramType = "bdd";
         attribute :>> dataSourceDescription = "GPCA architecture and interface model elements";
         attribute :>> autoPopulate = false;
         attribute :>> queryDescription = "The pump's five logical components and the logical connectors between them.";

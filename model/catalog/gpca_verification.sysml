@@ -351,4 +351,51 @@ package memo_examples_gpca_pump_gpca_verification {
         attribute :>> evidenceType = "gravimetric bench test evidence";
         attribute :>> integrityStatus = "draft";
     }
+
+    // ── Automated test workflows, scenarios, and telemetry-backed runs ──
+    // Tests exercise functional flows and functions (`perform` / `ExercisesFunction`),
+    // which satisfy requirements (`satisfy`), giving transitive Test -> Function -> Requirement trace.
+    part gpcaAutomatedTestSuite : TestWorkflow {
+        @MemoIdentity { :>> providedId = "TWF-GPCA-001"; :>> label = "GPCA automated bench verification suite"; }
+        attribute :>> automated = true;
+        attribute :>> testLevel = TestLevelKind::system;
+        attribute :>> testEnvironment = TestEnvironmentKind::bench;
+        attribute :>> trigger = "CI nightly build or release candidate tag.";
+        attribute :>> preCondition = "GPCA HIL rig powered with simulated fluid reservoir and pressure transducer.";
+        attribute :>> expectedResult = "Nominal infusion, bolus lockout, and same-step alarm stop pass with zero telemetry anomalies.";
+        attribute :>> postCondition = "Pump returned to standby and MCAP telemetry archived.";
+
+        action nominalInfusionScenario : TestScenario {
+            @MemoIdentity { :>> providedId = "TSC-GPCA-001"; :>> label = "Nominal basal and bolus infusion scenario"; }
+            attribute :>> scenarioKind = ScenarioKind::nominal;
+            attribute :>> automated = true;
+            attribute :>> verificationEnvironment = "GPCA HIL bench";
+            attribute :>> stimulusSummary = "Program basal rate, request patient bolus within limits, verify steady flow.";
+            perform infusionDeliveryFlow;
+        }
+
+        action bolusLockoutFaultScenario : TestScenario {
+            @MemoIdentity { :>> providedId = "TSC-GPCA-002"; :>> label = "Bolus lockout enforcement scenario"; }
+            attribute :>> scenarioKind = ScenarioKind::alternate;
+            attribute :>> automated = true;
+            attribute :>> trigger = "Second bolus requested before lockout interval elapses.";
+            attribute :>> expectedResult = "Second bolus request is blocked and logged without actuating the motor.";
+            attribute :>> verificationEnvironment = "GPCA HIL bench";
+            perform fnEnforceLimits;
+        }
+    }
+
+    connection : ExercisesFunction connect gpcaAutomatedTestSuite.bolusLockoutFaultScenario to fnEnforceLimits;
+    connection : ExercisesFunction connect gpcaAutomatedTestSuite.nominalInfusionScenario to fnMonitorAlarm;
+
+    part runBolusLockoutBench01 : TestRun {
+        @MemoIdentity { :>> providedId = "TR-GPCA-001"; :>> label = "HIL bench run 01 — bolus lockout"; }
+        attribute :>> verdict = VerificationCases::VerdictKind::pass;
+        attribute :>> softwareVersion = "0.1.0";
+        attribute :>> telemetryUri = "analysis/telemetry/gpca_bolus_lockout_run01.mcap";
+        attribute :>> telemetryFormat = TelemetryFormatKind::mcap;
+        attribute :>> plotLayoutRef = "analysis/layouts/gpca_bolus_lockout.xml";
+        attribute :>> anomalySummary = "0 NaN/Inf samples; max flow deviation 1.2%.";
+    }
+    connection : ProducesEvidence connect vcLockout to runBolusLockoutBench01;
 }

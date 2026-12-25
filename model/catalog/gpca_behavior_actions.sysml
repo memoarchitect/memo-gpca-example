@@ -18,7 +18,6 @@ package memo_examples_gpca_pump_gpca_behavior_actions {
     action infusionDeliveryFlow : FunctionalFlow {
         @MemoIdentity { :>> providedId = "FC-004"; :>> label = "Infusion delivery chain"; }
         attribute :>> flowCategory = FunctionalFlowKind::nominal;
-        attribute :>> endToEndLatencyBudgetMs = 20 [milli*s];
         attribute :>> safetyRelevant = true;
         attribute :>> securityRelevant = false;
         doc /* One 20 ms execution step: sensors to alarm evaluation and dose limiting, then the flow command, pump actuation and the event log. */

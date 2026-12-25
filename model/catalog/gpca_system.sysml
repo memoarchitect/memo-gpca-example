@@ -19,7 +19,6 @@ package memo_examples_gpca_pump_gpca_system {
     action fcPatientBolus : FunctionalFlow {
         @MemoIdentity { :>> providedId = "FC-001"; :>> label = "Patient bolus chain"; }
         attribute :>> flowCategory = FunctionalFlowKind::nominal;
-        attribute :>> endToEndLatencyBudgetMs = 100 [milli*s];
         attribute :>> safetyRelevant = true;
         attribute :>> securityRelevant = false;
         doc /* Bolus button press through lockout/max-dose check to pump actuation and logging. */
@@ -54,7 +53,6 @@ package memo_examples_gpca_pump_gpca_system {
     action fcAlarmStop : FunctionalFlow {
         @MemoIdentity { :>> providedId = "FC-002"; :>> label = "Alarm detection to safe state chain"; }
         attribute :>> flowCategory = FunctionalFlowKind::alarm;
-        attribute :>> endToEndLatencyBudgetMs = 20 [milli*s];
         attribute :>> safetyRelevant = true;
         attribute :>> securityRelevant = false;
         doc /* Sensor condition through alarm evaluation to same-step transition to PAUSED (KVO flow, REQ 43) and annunciation. */
@@ -91,7 +89,6 @@ package memo_examples_gpca_pump_gpca_system {
     action fcStartup : FunctionalFlow {
         @MemoIdentity { :>> providedId = "FC-003"; :>> label = "Power on self test chain"; }
         attribute :>> flowCategory = FunctionalFlowKind::startup;
-        attribute :>> endToEndLatencyBudgetMs = 5000 [milli*s];
         attribute :>> safetyRelevant = true;
         attribute :>> securityRelevant = false;
         doc /* Power-on through CPU/memory/sensor self test to IDLE with status display; failed POST blocks therapy. */

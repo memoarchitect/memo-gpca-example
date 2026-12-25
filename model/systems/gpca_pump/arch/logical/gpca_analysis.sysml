@@ -210,4 +210,31 @@ package memo_examples_gpca_pump_gpca_analysis {
         attribute :>> involvedEvents = "FTE-004, FTE-005";
         attribute :>> significance = "requires simultaneous software and detection failure; controlled by RC-001 and REQ-X-09";
     }
+
+    // ── Executable calculations, analysis cases, and assume/require requirements ──
+    calc def BolusErrorPercentCalc {
+        in commandedMl : Real;
+        in deliveredMl : Real;
+        return errorPct : Real = (deliveredMl - commandedMl) / commandedMl * 100.0;
+    }
+
+    analysis def BolusDeliveryMarginAnalysis :> MemoAnalysisCase {
+        @MemoIdentity { :>> providedId = "ANL-GPCA-001"; :>> label = "Bolus delivery accuracy margin analysis"; }
+        in commandedMl : Real = 10.0;
+        in deliveredMl : Real = 10.2;
+        calc margin : BolusErrorPercentCalc {
+            in commandedMl = BolusDeliveryMarginAnalysis::commandedMl;
+            in deliveredMl = BolusDeliveryMarginAnalysis::deliveredMl;
+        }
+        return measuredErrorPct : Real = margin.errorPct;
+    }
+
+    requirement reqBolusAccuracyEnvelope : Requirement {
+        @MemoIdentity { :>> providedId = "REQ-GPCA-ENV-01"; :>> label = "Bolus accuracy within nominal supply envelope"; }
+        doc /* Under nominal battery voltage (>= 10 V), delivered bolus error shall stay within +/- 5%. */
+        attribute supplyVoltageV : Real = 12.0;
+        attribute measuredErrorPct : Real = 2.0;
+        assume constraint nominalSupplyEnvelope { supplyVoltageV >= 10.0 }
+        require constraint accuracyBound { measuredErrorPct <= 5.0 }
+    }
 }

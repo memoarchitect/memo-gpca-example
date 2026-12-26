@@ -18,6 +18,6 @@ package memo_examples_gpca_pump_viewpoints_logical_views_behavior_action_flow_vi
             attribute :>> selectionExpression = "product == 'GPCA'";
             attribute :>> rationaleText = "Auto-populate the action flow view from the behavior layer's action usages.";
         }
-        ref :>> viewpointDefinition = logicalArchitectureViewpoint;
+        ref :>> viewpointDefinition = functionalViewpoint;
     }
 }

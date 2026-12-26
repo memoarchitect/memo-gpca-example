@@ -41,7 +41,7 @@ Pump Architecture**, alongside the function browser and allocation table.
 
 ## Read the pump books
 
-1. Open this folder in MEMO Architect 0.30.3 or later.
+1. Open this folder in MEMO Architect 1.0.0 or later.
 2. In **Books**, choose **GPCA Pump Architecture**. This book shows the
    system boundary, the clinical workflow, the functions and the
    implementation.
@@ -101,12 +101,12 @@ The MEMO documentation has a walkthrough and a case study:
    [MEMO Architect](https://github.com/memoarchitect/memo-architect), run
    `memo-architect dev` in this folder.
 
-Use MEMO 0.30.2 or later for the typed views. MEMO 0.26.2 and earlier also contain this example
+Use MEMO 1.0.0 or later for the typed views. MEMO 0.26.2 and earlier also contain this example
 and its methodology in `@memoarchitect/ontology`, and the two copies collide.
 
 ## Run the repository tests
 
-The repository pins MEMO Tools 0.30.2 and MEMO Architect 0.30.3.
+The repository pins MEMO Tools 1.0.1 and MEMO Architect 1.0.0.
 
 1. In the repository root, run `npm install`.
 2. Run `npm test`.

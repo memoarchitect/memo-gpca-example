@@ -2951,6 +2951,10 @@ elements:
   "memo_examples_gpca_pump_project::gpcaProjectBinding":
     shortId: "PRJ-1"
     uuid: "798185a2-385d-5fea-9438-42725580b667"
+  "memo_examples_gpca_pump_viewpoints_context_views_context_pump_context_view::gpcaPumpContextView":
+    shortId: "MMX-53"
+    uuid: "56ce7f09-5176-5c47-a5d8-0c63386bf4ab"
+    viewShortId: "GEN-7"
   "memo_examples_gpca_pump_viewpoints_context_views_context_system_context_view::gpcaSystemContextView":
     shortId: "MMX-26"
     uuid: "0579c1c8-087a-5f22-b0d8-c7ec871445a6"

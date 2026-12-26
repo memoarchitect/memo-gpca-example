@@ -27,44 +27,6 @@ package memo_examples_gpca_pump_gpca_trace {
     private import memo_examples_gpca_pump_gpca_formal_behavior::*;
 
     // ── System context interactions (context view) ──────────────
-    // System boundary roles. The operational connections below describe individual exchanges.
-    connection actorNurseToGpcaPump : InteractsInContext connect actorNurse to gpcaPump {
-        attribute :>> contextSide = ContextSideKind::'actor';
-        attribute :>> interactionLabel = "Programs therapy and responds to alarms";
-    }
-    connection actorPatientToGpcaPump : InteractsInContext connect actorPatient to gpcaPump {
-        attribute :>> contextSide = ContextSideKind::'actor';
-        attribute :>> interactionLabel = "Requests a bolus";
-    }
-    connection actorPrescriberToGpcaPump : InteractsInContext connect actorPrescriber to gpcaPump {
-        attribute :>> contextSide = ContextSideKind::'actor';
-        attribute :>> interactionLabel = "Prescribes therapy";
-    }
-    connection actorPharmacistToGpcaPump : InteractsInContext connect actorPharmacist to gpcaPump {
-        attribute :>> contextSide = ContextSideKind::'actor';
-        attribute :>> interactionLabel = "Prepares the reservoir";
-    }
-    connection entityDrugReservoirToGpcaPump : InteractsInContext connect entityDrugReservoir to gpcaPump {
-        attribute :>> contextSide = ContextSideKind::externalSystem;
-        attribute :>> interactionLabel = "Supplies medication";
-    }
-    connection entityPharmacyDbToGpcaPump : InteractsInContext connect entityPharmacyDb to gpcaPump {
-        attribute :>> contextSide = ContextSideKind::externalSystem;
-        attribute :>> interactionLabel = "Provides drug limits";
-    }
-    connection entityNeedleToGpcaPump : InteractsInContext connect entityNeedle to gpcaPump {
-        attribute :>> contextSide = ContextSideKind::externalSystem;
-        attribute :>> interactionLabel = "Delivers medication";
-    }
-    connection entityPrescriptionToGpcaPump : InteractsInContext connect entityPrescription to gpcaPump {
-        attribute :>> contextSide = ContextSideKind::'constraint';
-        attribute :>> interactionLabel = "Sets dose limits";
-    }
-    connection entityHospitalToGpcaPump : InteractsInContext connect entityHospital to gpcaPump {
-        attribute :>> contextSide = ContextSideKind::environment;
-        attribute :>> interactionLabel = "Provides the care setting";
-    }
-
     connection connect actorPatient to entityGpcaPump;
     connection connect actorNurse to entityGpcaPump;
     connection connect actorPrescriber to entityGpcaPump;

@@ -1,5 +1,7 @@
 package memo_examples_gpca_pump_viewpoints_context_views_context_system_context_view {
+    private import memo_viewpoints_definitions_layout::*;
     private import memo::*;
+    private import ScalarValues::*;
 
 
     view gpcaSystemContextView : MemoGeneralView {

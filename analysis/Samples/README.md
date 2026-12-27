@@ -1,6 +1,6 @@
 # MEMO analysis samples
 
-These notebooks are created by `memo-architect init` and work with any MEMO textual
+These notebooks are created by `memo init` and work with any MEMO textual
 SysML v2 project. Each one reads the model through `analysis/memo_model.py`,
 which compiles the project with the compiler its settings select
 (`toolchain.compiler`), exactly as `memo compile` does. Changing the

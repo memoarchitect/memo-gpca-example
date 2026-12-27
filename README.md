@@ -41,7 +41,7 @@ Pump Architecture**, alongside the function browser and allocation table.
 
 ## Read the pump books
 
-1. Open this folder in MEMO Architect 1.0.0 or later.
+1. Open this folder in MEMO Architect 1.1.0 or later.
 2. In **Books**, choose **GPCA Pump Architecture**. This book shows the
    system boundary, the clinical workflow, the functions and the
    implementation.
@@ -99,14 +99,14 @@ The MEMO documentation has a walkthrough and a case study:
 
 3. To open the model in
    [MEMO Architect](https://github.com/memoarchitect/memo-architect), run
-   `memo-architect dev` in this folder.
+   `memo dev` in this folder.
 
 Use MEMO 1.0.0 or later for the typed views. MEMO 0.26.2 and earlier also contain this example
 and its methodology in `@memoarchitect/ontology`, and the two copies collide.
 
 ## Run the repository tests
 
-The repository pins MEMO Tools 1.0.1 and MEMO Architect 1.0.0.
+The repository pins MEMO Tools 1.1.0 and MEMO Architect 1.1.0.
 
 1. In the repository root, run `npm install`.
 2. Run `npm test`.
@@ -115,7 +115,7 @@ The tests use the compiler in `MEMO_TEST_COMPILER`. If that variable is
 empty, they use `MEMO_TOOLCHAIN_COMPILER`, then the recommended compiler. To
 get the same result as CI:
 
-1. Extract the SysML Toolkit 0.13.1 WASM package.
+1. Extract the SysML Toolkit 0.14.0 WASM package.
 2. Set `MEMO_SYSML_TOOLKIT_WASM` to the extracted package.
 3. Run this command:
 

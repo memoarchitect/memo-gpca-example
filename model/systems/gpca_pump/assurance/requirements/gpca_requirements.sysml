@@ -7,9 +7,9 @@ package memo_examples_gpca_pump_gpca_requirements {
     // ═════════════════════════════════════════════════════════════
     // GPCA requirements layer.
     //
-    // REQ-CS-01..86 mirror the CriSys GPCA System Requirements
-    // (Murugesan/Rayadurgam/Heimdahl 2013, CITE-001) 1:1 by number,
-    // organized by the source mode hierarchy. Formal macro/constant
+    // REQ-CS-01..86 cover the CriSys GPCA System Requirements
+    // (Murugesan/Rayadurgam/Heimdahl 2013, CITE-001) number by number,
+    // in MEMO's own words, organized by the source mode hierarchy. Formal macro/constant
     // expressions from the source are carried in acceptanceCriteria.
     //
     // REQ-X-01..14 are MEMO methodology extensions (sourceKind =
@@ -53,7 +53,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     part constMaxRateofFlowChange : SystemConstant {
         @MemoIdentity { :>> providedId = "CONST-01"; :>> label = "Max_Rateof_Flow_Change"; }
         attribute :>> symbol = "Max_Rateof_Flow_Change_const";
-        doc /* Maximum rate of change of flow of drug in the hose. */
+        doc /* Steepest change of drug flow that is allowed in the hose. */
         attribute :>> unit = "ml/sec2"; attribute :>> valueType = "Numeric";
         attribute :>> constantValue = ""; attribute :>> valueCondition = "value left open by the source";
         @MemoIdentity { :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), App. A.4"; }
@@ -61,7 +61,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     part constMaxModeChangeDuration : SystemConstant {
         @MemoIdentity { :>> providedId = "CONST-02"; :>> label = "Max_Mode_Change_Duration"; }
         attribute :>> symbol = "Max_Mode_Change_Duration_const";
-        doc /* Maximum time to be taken for mode transition. */
+        doc /* Longest time a change of mode may take. */
         attribute :>> unit = "sec"; attribute :>> valueType = "Time";
         attribute :>> constantValue = ""; attribute :>> valueCondition = "value left open by the source";
         @MemoIdentity { :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), App. A.4"; }
@@ -69,7 +69,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     part constConfigWarningDuration : SystemConstant {
         @MemoIdentity { :>> providedId = "CONST-03"; :>> label = "Config_Warning_Duration"; }
         attribute :>> symbol = "Config_Warning_Duration_const";
-        doc /* Recommended duration of prescription values configuration. */
+        doc /* Time after which the pump warns that prescription entry is taking long. */
         attribute :>> unit = "sec"; attribute :>> valueType = "Time";
         attribute :>> constantValue = ""; attribute :>> valueCondition = "value left open by the source";
         @MemoIdentity { :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), App. A.4"; }
@@ -77,7 +77,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     part constMaxConfigDuration : SystemConstant {
         @MemoIdentity { :>> providedId = "CONST-04"; :>> label = "Max_Config_Duration"; }
         attribute :>> symbol = "Max_Config_Duration_const";
-        doc /* Maximum time allowed for configuration. */
+        doc /* Time limit for entering the configuration. */
         attribute :>> unit = "sec"; attribute :>> valueType = "Time";
         attribute :>> constantValue = ""; attribute :>> valueCondition = "value left open by the source";
         @MemoIdentity { :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), App. A.4"; }
@@ -85,7 +85,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     part constMaxIdleDuration : SystemConstant {
         @MemoIdentity { :>> providedId = "CONST-05"; :>> label = "Max_IDLE_Duration"; }
         attribute :>> symbol = "Max_IDLE_Duration_const";
-        doc /* Maximum duration the system is allowed to be in IDLE mode continuously. */
+        doc /* Longest unbroken stay in IDLE mode. */
         attribute :>> unit = "sec"; attribute :>> valueType = "Time";
         attribute :>> constantValue = ""; attribute :>> valueCondition = "value left open by the source";
         @MemoIdentity { :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), App. A.4"; }
@@ -93,7 +93,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     part constMaxDurationUnderInfusion : SystemConstant {
         @MemoIdentity { :>> providedId = "CONST-06"; :>> label = "Max_Duration_UnderInfusion"; }
         attribute :>> symbol = "Max_Duration_UnderInfusion_const";
-        doc /* Maximum cumulative duration the system can infuse below the respective mode's flow rate minus Tolerance_Min_const in any delta time interval. */
+        doc /* Longest total time, within a time interval delta, that the flow may stay below the rate of the current mode less Tolerance_Min_const. */
         attribute :>> unit = "sec"; attribute :>> valueType = "Time";
         attribute :>> constantValue = ""; attribute :>> valueCondition = "value left open by the source";
         @MemoIdentity { :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), App. A.4"; }
@@ -101,7 +101,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     part constMaxDurationOverInfusion : SystemConstant {
         @MemoIdentity { :>> providedId = "CONST-07"; :>> label = "Max_Duration_OverInfusion"; }
         attribute :>> symbol = "Max_Duration_OverInfusion_const";
-        doc /* Maximum cumulative duration the system can infuse above the respective mode's flow rate plus Tolerance_Min_const in any delta time interval. */
+        doc /* Longest total time, within a time interval delta, that the flow may stay above the rate of the current mode plus Tolerance_Min_const. */
         attribute :>> unit = "sec"; attribute :>> valueType = "Time";
         attribute :>> constantValue = ""; attribute :>> valueCondition = "value left open by the source";
         @MemoIdentity { :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), App. A.4"; }
@@ -109,7 +109,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     part constLowReservoir : SystemConstant {
         @MemoIdentity { :>> providedId = "CONST-08"; :>> label = "Low_Reservoir"; }
         attribute :>> symbol = "Low_Reservoir_const";
-        doc /* Volume in the drug reservoir that needs notification for Low Reservoir. */
+        doc /* Reservoir volume below which the Low Reservoir notification is due. */
         attribute :>> unit = "ml"; attribute :>> valueType = "Numeric";
         attribute :>> constantValue = ""; attribute :>> valueCondition = "should be greater than Empty_Reservoir_const";
         @MemoIdentity { :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), App. A.4"; }
@@ -117,7 +117,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     part constEmptyReservoir : SystemConstant {
         @MemoIdentity { :>> providedId = "CONST-09"; :>> label = "Empty_Reservoir"; }
         attribute :>> symbol = "Empty_Reservoir_const";
-        doc /* Volume in the drug reservoir that needs notification for Empty Reservoir. */
+        doc /* Reservoir volume below which the Empty Reservoir notification is due. */
         attribute :>> unit = "ml"; attribute :>> valueType = "Numeric";
         attribute :>> constantValue = ""; attribute :>> valueCondition = "should be greater than FlowRate_kvo_hd (as written in the source)";
         @MemoIdentity { :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), App. A.4"; }
@@ -125,7 +125,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     part constSingleAirBubbleVolume : SystemConstant {
         @MemoIdentity { :>> providedId = "CONST-10"; :>> label = "Single_AirBubble_Volume"; }
         attribute :>> symbol = "Single_AirBubble_Volume_const";
-        doc /* Maximum volume of a single air bubble that is safe to be infused. */
+        doc /* Largest single air bubble that can be infused safely. */
         attribute :>> unit = "ml"; attribute :>> valueType = "Numeric";
         attribute :>> constantValue = ""; attribute :>> valueCondition = "value left open by the source";
         @MemoIdentity { :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), App. A.4"; }
@@ -133,7 +133,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     part constCumulativeAirBubbleVolume : SystemConstant {
         @MemoIdentity { :>> providedId = "CONST-11"; :>> label = "Cumulative_AirBubble_Volume"; }
         attribute :>> symbol = "Cumulative_AirBubble_Volume_const";
-        doc /* Maximum volume of air bubbles cumulatively in a delta time interval that is safe to be infused. */
+        doc /* Largest total air volume that can be infused safely within a time interval delta. */
         attribute :>> unit = "ml"; attribute :>> valueType = "Numeric";
         attribute :>> constantValue = ""; attribute :>> valueCondition = "value left open by the source";
         @MemoIdentity { :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), App. A.4"; }
@@ -141,7 +141,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     part constRevDeliveryContinuousDuration : SystemConstant {
         @MemoIdentity { :>> providedId = "CONST-12"; :>> label = "Rev_Delivery_Continuous_Duration"; }
         attribute :>> symbol = "Rev_Delivery_Continuous_Duration_const";
-        doc /* Maximum duration the system is acceptable to be in reverse delivery continuously. */
+        doc /* Longest single episode of backward flow that can be accepted. */
         attribute :>> unit = "minutes"; attribute :>> valueType = "Time";
         attribute :>> constantValue = ""; attribute :>> valueCondition = "value left open by the source";
         @MemoIdentity { :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), App. A.4"; }
@@ -149,7 +149,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     part constRevDeliveryCumulativeDuration : SystemConstant {
         @MemoIdentity { :>> providedId = "CONST-13"; :>> label = "Rev_Delivery_Cumulative_Duration"; }
         attribute :>> symbol = "Rev_Delivery_Cumulative_Duration_const";
-        doc /* Maximum duration the system is acceptable to be in reverse delivery cumulatively in a delta time interval. */
+        doc /* Longest total backward flow that can be accepted within a time interval delta. */
         attribute :>> unit = "minutes"; attribute :>> valueType = "Time";
         attribute :>> constantValue = ""; attribute :>> valueCondition = "value left open by the source";
         @MemoIdentity { :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), App. A.4"; }
@@ -157,7 +157,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     part constMaxPausedDuration : SystemConstant {
         @MemoIdentity { :>> providedId = "CONST-14"; :>> label = "Max_PAUSED_Duration"; }
         attribute :>> symbol = "Max_PAUSED_Duration_const";
-        doc /* Maximum duration the system is allowed to be in PAUSED mode continuously. */
+        doc /* Longest unbroken stay in PAUSED mode. */
         attribute :>> unit = "sec"; attribute :>> valueType = "Time";
         attribute :>> constantValue = ""; attribute :>> valueCondition = "value left open by the source";
         @MemoIdentity { :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), App. A.4"; }
@@ -165,7 +165,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     part constToleranceMax : SystemConstant {
         @MemoIdentity { :>> providedId = "CONST-15"; :>> label = "Tolerance_Max"; }
         attribute :>> symbol = "Tolerance_Max_const";
-        doc /* Maximum acceptable variation in flow rate in any mode, specified as a percentage of the respective mode's flow rate. */
+        doc /* Widest accepted deviation from the flow rate of any mode, as a percentage of that rate. */
         attribute :>> unit = "%"; attribute :>> valueType = "Positive Integer";
         attribute :>> constantValue = "20 %"; attribute :>> valueCondition = "";
         @MemoIdentity { :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), App. A.4"; }
@@ -173,7 +173,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     part constToleranceMin : SystemConstant {
         @MemoIdentity { :>> providedId = "CONST-16"; :>> label = "Tolerance_Min"; }
         attribute :>> symbol = "Tolerance_Min_const";
-        doc /* Tolerance in flow rate variation that is acceptable for a certain duration of time (Max_Duration_OverInfusion_const, Max_Duration_UnderInfusion_const); computed like Tolerance_Max_const. */
+        doc /* Smaller flow deviation, accepted only for a limited time (Max_Duration_OverInfusion_const, Max_Duration_UnderInfusion_const). It is a percentage of the mode's rate, like Tolerance_Max_const. */
         attribute :>> unit = "%"; attribute :>> valueType = "Positive Integer";
         attribute :>> constantValue = "5 %"; attribute :>> valueCondition = "";
         @MemoIdentity { :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), App. A.4"; }
@@ -181,7 +181,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     part constAudioLevel : SystemConstant {
         @MemoIdentity { :>> providedId = "CONST-17"; :>> label = "Audio_level"; }
         attribute :>> symbol = "Audio_level_const";
-        doc /* Acceptable level of sound for audio notification. Interface spec I 8 states 50 db for 2 seconds per notification; the App. A.4 value cell is inconsistent in the source (lists '5 %'). */
+        doc /* Loudness of an audible notification. The source is inconsistent here: its interface I 8 gives 50 db for 2 seconds per notification, and its table in App. A.4 lists '5 %'. */
         attribute :>> unit = "decibels"; attribute :>> valueType = "Positive Integer";
         attribute :>> constantValue = "50 db for 2 seconds per notification"; attribute :>> valueCondition = "";
         @MemoIdentity { :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), §3.4 (I 8) and App. A.4"; }
@@ -189,7 +189,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     part constAudioEnableDuration : SystemConstant {
         @MemoIdentity { :>> providedId = "CONST-18"; :>> label = "Audio_Enable_Duration"; }
         attribute :>> symbol = "Audio_Enable_Duration_const";
-        doc /* Audio notification temporary silencing duration. */
+        doc /* Length of a temporary audio silence. */
         attribute :>> unit = "minutes"; attribute :>> valueType = "Positive Integer";
         attribute :>> constantValue = "30"; attribute :>> valueCondition = "";
         @MemoIdentity { :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), App. A.4"; }
@@ -197,7 +197,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     part constLogInterval : SystemConstant {
         @MemoIdentity { :>> providedId = "CONST-19"; :>> label = "Log_Interval"; }
         attribute :>> symbol = "Log_Interval_const";
-        doc /* Interval at which operational information should be recorded. */
+        doc /* Time between two regular entries in the operational log. */
         attribute :>> unit = "minutes"; attribute :>> valueType = "Positive Integer";
         attribute :>> constantValue = "5"; attribute :>> valueCondition = "";
         @MemoIdentity { :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), App. A.4"; }
@@ -205,7 +205,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     part constErrorLogRetention : SystemConstant {
         @MemoIdentity { :>> providedId = "CONST-20"; :>> label = "Error_Log_Retention"; }
         attribute :>> symbol = "Error_Log_Retention";
-        doc /* Duration for which the most recent error log data shall persist (REQ 85). */
+        doc /* Time for which the latest error log entries are kept (REQ-CS-85). */
         attribute :>> unit = "days"; attribute :>> valueType = "Time";
         attribute :>> constantValue = "30"; attribute :>> valueCondition = "";
         @MemoIdentity { :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), §5.1 (REQ 85)"; }
@@ -213,7 +213,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     part constOperationalLogRetention : SystemConstant {
         @MemoIdentity { :>> providedId = "CONST-21"; :>> label = "Operational_Log_Retention"; }
         attribute :>> symbol = "Operational_Log_Retention";
-        doc /* Duration for which the most recent operational log data shall persist (REQ 85). */
+        doc /* Time for which the latest operational log entries are kept (REQ-CS-85). */
         attribute :>> unit = "days"; attribute :>> valueType = "Time";
         attribute :>> constantValue = "15"; attribute :>> valueCondition = "";
         @MemoIdentity { :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), §5.1 (REQ 85)"; }
@@ -221,7 +221,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     part constPrescriptionPersistDuration : SystemConstant {
         @MemoIdentity { :>> providedId = "CONST-22"; :>> label = "Prescription_Persist_Duration"; }
         attribute :>> symbol = "Prescription_Persist_Duration";
-        doc /* Duration for which the last saved prescription data shall persist (REQ 86). */
+        doc /* Time for which the prescription saved last is kept (REQ-CS-86). */
         attribute :>> unit = "days"; attribute :>> valueType = "Time";
         attribute :>> constantValue = "15"; attribute :>> valueCondition = "";
         @MemoIdentity { :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), §5.1 (REQ 86)"; }
@@ -399,7 +399,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs01 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-01"; :>> label = "Single active mode"; }
-        doc /* The system shall always be in only one of the following modes: OFF (default mode), IDLE, PAUSED, BASAL, SQUARE BOLUS or PATIENT BOLUS. */
+        doc /* Exactly one operating mode shall be in effect at any moment. The modes are OFF, IDLE, PAUSED, BASAL, SQUARE BOLUS and PATIENT BOLUS, and OFF is the default. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -410,7 +410,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs02 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-02"; :>> label = "Mode change duration without flow change"; }
-        doc /* If there are mode transitions without change in flow rates between the two modes, the system shall transition within Max_Mode_Change_Duration_const. */
+        doc /* A change between two modes that share the same flow rate shall be finished within Max_Mode_Change_Duration_const. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::performance;
         attribute :>> status = ElementStatusKind::approved;
@@ -421,7 +421,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs03 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-03"; :>> label = "Mode change flow ramp"; }
-        doc /* If there are mode transitions with change in flow rates between the two modes, the system shall change from the current mode flow rate to the new mode flow rate at a rate not more than Max_Rateof_Flow_Change_const or within Max_Mode_Change_Duration_const, whichever achieves the new desired flow rate the quickest. */
+        doc /* When the new mode has a different flow rate, the pump shall move to it either by a ramp no steeper than Max_Rateof_Flow_Change_const or within Max_Mode_Change_Duration_const. Of the two, it shall use the one that arrives at the new rate first. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::performance;
         attribute :>> status = ElementStatusKind::approved;
@@ -432,7 +432,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs04 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-04"; :>> label = "Off to idle on system start"; }
-        doc /* The system shall transition from OFF mode to ON > IDLE mode when System_start_prog is commanded. At this transition, the variables in App. A.4 shall be set to their default values. */
+        doc /* System_start_prog shall take the pump from OFF to IDLE inside ON, and shall reset every variable of App. A.4 to its default. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -443,7 +443,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs05 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-05"; :>> label = "On to off on system stop"; }
-        doc /* While in ON mode, when System_stop_prog is commanded, the system shall stop infusion, cancel all notifications and transition to OFF mode. */
+        doc /* On System_stop_prog in ON mode, the pump shall end the infusion, clear every notification and go to OFF. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -456,7 +456,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs06 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-06"; :>> label = "Off mode no delivery"; }
-        doc /* While in OFF mode, the system shall not deliver any drug. */
+        doc /* No drug shall leave the pump in OFF mode. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -469,7 +469,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs07 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-07"; :>> label = "Infusion requires saved prescription"; }
-        doc /* While in ON mode, the system shall allow initiation of infusion only when a saved prescription is available. */
+        doc /* In ON mode, an infusion can be started only if a prescription has been saved. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -480,7 +480,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs08 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-08"; :>> label = "Allow data configuration in on"; }
-        doc /* While in ON mode, the system shall allow configuring (DataConfig_prog) new or saved prescription data and reservoir initial volume, as described in the Data Configuration Requirements (§4.2). */
+        doc /* ON mode shall give access to data configuration through DataConfig_prog: a new or a saved prescription, and the starting volume of the reservoir. Section 4.2 of the source describes the steps. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::usability;
         attribute :>> status = ElementStatusKind::approved;
@@ -491,7 +491,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs09 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-09"; :>> label = "Prescription display and confirm"; }
-        doc /* While in ON mode, if Infusion_initiate_prog, the system shall display the saved prescription values and allow the clinician to confirm the prescription with another Infusion_initiate_prog. */
+        doc /* Starting an infusion from ON mode shall take two commands. The first Infusion_initiate_prog shows the saved prescription, and the second one confirms it. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::usability;
         attribute :>> status = ElementStatusKind::approved;
@@ -502,7 +502,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs10 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-10"; :>> label = "Allow notifications in on"; }
-        doc /* While in ON mode, the system shall allow visual and audio notification as described in §4.3. */
+        doc /* Visual and audible notifications shall be available throughout ON mode, following section 4.3 of the source. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -513,7 +513,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs11 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-11"; :>> label = "Allow logging in on"; }
-        doc /* While in ON mode, the system shall allow logging as described in §4.4. */
+        doc /* Logging shall be available throughout ON mode, following section 4.4 of the source. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::regulatory;
         attribute :>> status = ElementStatusKind::approved;
@@ -524,7 +524,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs12 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-12"; :>> label = "Confirmed initiate starts basal"; }
-        doc /* While in ON mode, when the second Infusion_initiate_prog is commanded as per REQ 9 and Inhibited_Infusion_macro = FALSE, the system shall reset Actual_Infusion_Duration_macro = 0 and Actual_Volume_Infused_macro = 0 and shall transition to ON > THERAPY > ACTIVE > BASAL mode. */
+        doc /* If Inhibited_Infusion_macro is FALSE when the second Infusion_initiate_prog confirms the start (REQ-CS-09), the pump shall set Actual_Infusion_Duration_macro and Actual_Volume_Infused_macro to 0 and enter BASAL mode (ON > THERAPY > ACTIVE > BASAL). */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -535,7 +535,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs13 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-13"; :>> label = "Confirmed initiate while inhibited pauses"; }
-        doc /* While in ON mode, when the second Infusion_initiate_prog is commanded as per REQ 9 and Inhibited_Infusion_macro = TRUE, the system shall reset Actual_Infusion_Duration_macro = 0 and Actual_Volume_Infused_macro = 0, shall transition to ON > THERAPY > PAUSED mode and perform actions as described in REQ 59 for 'Infusion Inhibited'. */
+        doc /* If Inhibited_Infusion_macro is TRUE when the second Infusion_initiate_prog confirms the start (REQ-CS-09), the pump shall set Actual_Infusion_Duration_macro and Actual_Volume_Infused_macro to 0, enter PAUSED mode (ON > THERAPY > PAUSED) and carry out the 'Infusion Inhibited' actions of REQ-CS-59. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -548,7 +548,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs14 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-14"; :>> label = "Idle mode no delivery"; }
-        doc /* While in IDLE mode, the system shall not deliver any drug. */
+        doc /* No drug shall leave the pump in IDLE mode. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -559,7 +559,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs15 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-15"; :>> label = "Idle time notification"; }
-        doc /* While in IDLE mode for more than Max_IDLE_Duration_const, the system shall take actions as defined in REQ 59 for 'IDLE Time'. */
+        doc /* Once the pump has been in IDLE mode for longer than Max_IDLE_Duration_const, it shall carry out the 'IDLE Time' actions of REQ-CS-59. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -572,7 +572,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs16 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-16"; :>> label = "Therapy delivery within tolerance"; }
-        doc /* While in THERAPY mode, the system shall deliver the drug as per the respective sub-mode's programmed flow rate, FlowRate_Mode_macro, within a tolerance of Tolerance_Max_const. */
+        doc /* In THERAPY mode, the delivered flow shall match FlowRate_Mode_macro, the programmed rate of the current sub-mode, to within Tolerance_Max_const. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -583,7 +583,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs17 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-17"; :>> label = "Under infusion flow rate notification"; }
-        doc /* While in THERAPY mode, the system shall take actions as defined in REQ 59 for 'Under Infusion FlowRate' if the output flow rate falls below the mode flow rate beyond the tolerance windows. */
+        doc /* A flow that drops below the rate of the current mode by more than the tolerance windows allow shall trigger the 'Under Infusion FlowRate' actions of REQ-CS-59 in THERAPY mode. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -594,7 +594,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs18 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-18"; :>> label = "Low reservoir notification"; }
-        doc /* While in THERAPY mode, when the current volume of drug in the reservoir is less than Low_Reservoir_const, the system shall perform the actions defined in REQ 59 for 'Low Reservoir'. */
+        doc /* A reservoir volume under Low_Reservoir_const shall trigger the 'Low Reservoir' actions of REQ-CS-59 in THERAPY mode. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -605,7 +605,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs19 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-19"; :>> label = "Over infusion flow rate pause"; }
-        doc /* While in THERAPY mode, the system shall transition to PAUSED mode and perform the actions described in REQ 59 for 'Over Infusion FlowRate' if the output flow rate exceeds the mode flow rate beyond the tolerance windows. */
+        doc /* A flow that rises above the rate of the current mode by more than the tolerance windows allow shall move the pump from THERAPY to PAUSED mode and trigger the 'Over Infusion FlowRate' actions of REQ-CS-59. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -616,7 +616,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs20 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-20"; :>> label = "Over infusion VTBI pause"; }
-        doc /* While in THERAPY mode, the system shall transition to PAUSED mode and take the actions described in REQ 59 for 'Over Infusion VTBI' if the actual volume infused exceeds the drug-database maximum VTBI. */
+        doc /* Infusing more than the maximum VTBI held in the drug database shall move the pump from THERAPY to PAUSED mode and trigger the 'Over Infusion VTBI' actions of REQ-CS-59. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -627,7 +627,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs21 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-21"; :>> label = "Air embolism pause"; }
-        doc /* While in THERAPY mode, the system shall transition to PAUSED mode and perform the actions defined in REQ 59 for 'Air embolism' if an air bubble of a volume larger than Single_AirBubble_Volume_const flows through the hose, or the sum of volume of all air bubbles flowing through the hose exceeds Cumulative_AirBubble_Volume_const for the same time interval defined for Cumulative_AirBubble_Volume_const. */
+        doc /* Air in the hose shall move the pump from THERAPY to PAUSED mode and trigger the 'Air embolism' actions of REQ-CS-59 in two cases: one bubble is larger than Single_AirBubble_Volume_const, or all bubbles together exceed Cumulative_AirBubble_Volume_const within the time interval that constant is defined for. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -638,7 +638,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs22 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-22"; :>> label = "Reverse delivery pause"; }
-        doc /* While in THERAPY mode, the system shall transition to PAUSED mode and perform actions defined in REQ 59 for 'Reverse Delivery' if there is continuous reverse delivery for more than Rev_Delivery_Continuous_Duration_const, or the cumulative time of all reverse delivery episodes exceeds Rev_Delivery_Cumulative_Duration_const. */
+        doc /* Backward flow shall move the pump from THERAPY to PAUSED mode and trigger the 'Reverse Delivery' actions of REQ-CS-59 in two cases: one episode lasts longer than Rev_Delivery_Continuous_Duration_const, or all episodes together last longer than Rev_Delivery_Cumulative_Duration_const. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -649,7 +649,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs23 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-23"; :>> label = "Empty reservoir pause"; }
-        doc /* While in THERAPY mode and if the volume of drug in the reservoir is less than Empty_Reservoir_const, the system shall transition to PAUSED mode and perform actions as listed in REQ 59 for 'Empty Reservoir'. */
+        doc /* A reservoir volume under Empty_Reservoir_const shall move the pump from THERAPY to PAUSED mode and trigger the 'Empty Reservoir' actions of REQ-CS-59. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -662,7 +662,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs24 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-24"; :>> label = "Square bolus auto schedule"; }
-        doc /* While in ACTIVE mode, the system shall schedule to start a SQUARE BOLUS every Interval_sbolus_prog and end after Duration_sbolus_prog during the Duration_total_prog. */
+        doc /* In ACTIVE mode, the pump shall start square boluses by itself, one per Interval_sbolus_prog and each lasting Duration_sbolus_prog, for as long as Duration_total_prog runs. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -673,7 +673,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs25 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-25"; :>> label = "Ignore patient bolus request conditions"; }
-        doc /* While in ACTIVE mode, when BolusRequest_prog, the system shall ignore the patient bolus request (BolusRequest_prog = FALSE) if: (1) Inhibited_Infusion_macro = TRUE, OR (2) Inhibited_PatientBolus_macro = TRUE, OR (3) the interval between the most recent PATIENT BOLUS mode end time and the current BolusRequest_prog time violates LockOutPeriod_pbolus_prog, OR (4) the total number of delivered patient boluses for the current prescription violates the programmed maximum number of patient boluses, OR (5) the system is currently in PATIENT BOLUS mode. */
+        doc /* In ACTIVE mode, the pump shall disregard a BolusRequest_prog and treat it as FALSE in any of these cases: (1) Inhibited_Infusion_macro is TRUE; (2) Inhibited_PatientBolus_macro is TRUE; (3) less than LockOutPeriod_pbolus_prog has passed since the last PATIENT BOLUS mode ended; (4) the number of patient boluses given under this prescription breaks the programmed limit; (5) a patient bolus is already running. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -684,7 +684,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs26 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-26"; :>> label = "Frequent bolus requests notification"; }
-        doc /* While in ACTIVE mode, the system shall perform the actions described in REQ 59 for 'Frequent Bolus Requests' if the condition described in REQ 25.3 or REQ 25.5 occurs. */
+        doc /* In ACTIVE mode, a bolus request refused under case 3 or case 5 of REQ-CS-25 shall trigger the 'Frequent Bolus Requests' actions of REQ-CS-59. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -695,7 +695,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs27 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-27"; :>> label = "Bolus exceeded notification"; }
-        doc /* While in ACTIVE mode, the system shall perform the actions described in REQ 59 for 'Bolus Exceeded' if the condition described in REQ 25.4 occurs. */
+        doc /* In ACTIVE mode, a bolus request refused under case 4 of REQ-CS-25 shall trigger the 'Bolus Exceeded' actions of REQ-CS-59. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -706,7 +706,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs28 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-28"; :>> label = "Infusion complete to idle"; }
-        doc /* While in ACTIVE mode, the system shall transition to IDLE and perform actions described in REQ 59 for 'Infusion Complete' if the actual duration of infusion is greater than or equal to the programmed prescription total duration, or the total volume infused is greater than or equal to the programmed prescription maximum VTBI. */
+        doc /* The infusion is complete when it has run for at least the programmed total duration or has delivered at least the programmed maximum VTBI. The pump shall then go from ACTIVE to IDLE mode and carry out the 'Infusion Complete' actions of REQ-CS-59. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -717,7 +717,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs29 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-29"; :>> label = "Manual inhibit to paused"; }
-        doc /* While in ACTIVE mode, when Infusion_inhibit_prog, the system shall transition to PAUSED mode and perform actions described in REQ 59 for 'Infusion Manually Inhibited'. */
+        doc /* Infusion_inhibit_prog shall move the pump from ACTIVE to PAUSED mode and trigger the 'Infusion Manually Inhibited' actions of REQ-CS-59. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -728,7 +728,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs30 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-30"; :>> label = "All inhibited to paused"; }
-        doc /* While in ACTIVE mode, when Inhibited_Infusion_macro = TRUE, Inhibited_Bolus_macro = TRUE and Inhibited_PatientBolus_macro = TRUE, the system shall transition to PAUSED mode. */
+        doc /* The pump shall leave ACTIVE for PAUSED mode once Inhibited_Infusion_macro, Inhibited_Bolus_macro and Inhibited_PatientBolus_macro are all TRUE. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -739,7 +739,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs31 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-31"; :>> label = "Basal to square bolus"; }
-        doc /* While in BASAL mode, when SQUARE BOLUS is initiated as described in REQ 24, the system shall transition to SQUARE BOLUS mode if (1) Inhibited_Bolus_macro = FALSE, AND (2) Inhibited_Infusion_macro = FALSE, AND (3) either there is no BolusRequest_prog, or there is a BolusRequest_prog and at least one of the conditions listed in REQ 25 is true. */
+        doc /* A square bolus that falls due under REQ-CS-24 shall move the pump from BASAL to SQUARE BOLUS mode, provided that (1) Inhibited_Bolus_macro is FALSE, (2) Inhibited_Infusion_macro is FALSE, and (3) no BolusRequest_prog is pending, or the pending one is to be disregarded under REQ-CS-25. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -750,7 +750,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs32 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-32"; :>> label = "Basal to patient bolus"; }
-        doc /* While in BASAL mode, the system shall transition to PATIENT BOLUS mode when BolusRequest_prog and none of the conditions listed in REQ 25 are true. */
+        doc /* A BolusRequest_prog that no case of REQ-CS-25 rules out shall move the pump from BASAL to PATIENT BOLUS mode. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -761,7 +761,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs33 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-33"; :>> label = "Square bolus to patient bolus"; }
-        doc /* While in SQUARE BOLUS mode, the system shall transition to PATIENT BOLUS mode if BolusRequest_prog and none of the conditions listed in REQ 25 are true. */
+        doc /* A BolusRequest_prog that no case of REQ-CS-25 rules out shall move the pump from SQUARE BOLUS to PATIENT BOLUS mode. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -772,7 +772,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs34 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-34"; :>> label = "Square bolus to basal"; }
-        doc /* While in SQUARE BOLUS mode, if Inhibited_Bolus_macro = TRUE or the SQUARE BOLUS is scheduled to end (as described in REQ 24), the system shall transition to BASAL mode if (1) Inhibited_Infusion_macro = FALSE, AND (2) there is no BolusRequest_prog, or BolusRequest_prog and at least one of the conditions listed in REQ 25 is true. */
+        doc /* A square bolus ends when its schedule under REQ-CS-24 runs out or when Inhibited_Bolus_macro becomes TRUE. The pump shall then return from SQUARE BOLUS to BASAL mode, provided that (1) Inhibited_Infusion_macro is FALSE and (2) no BolusRequest_prog is pending, or the pending one is to be disregarded under REQ-CS-25. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -783,7 +783,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs35 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-35"; :>> label = "Patient bolus to basal"; }
-        doc /* While in PATIENT BOLUS mode, when Inhibited_PatientBolus_macro = TRUE or the total duration in the current PATIENT BOLUS mode is greater than or equal to Duration_pbolus_prog, the system shall stop the PATIENT BOLUS delivery and transition to BASAL mode if (1) Inhibited_Infusion_macro = FALSE, AND (2) no SQUARE BOLUS is scheduled to be in progress at the time of transition, OR (3) a SQUARE BOLUS is scheduled to be in progress at the time of transition and Inhibited_Bolus_macro = TRUE. */
+        doc /* A patient bolus ends when it has run for Duration_pbolus_prog or when Inhibited_PatientBolus_macro becomes TRUE. The pump shall then stop the bolus and go from PATIENT BOLUS to BASAL mode if Inhibited_Infusion_macro is FALSE and one of these holds: (1) the schedule has no square bolus running at that moment; (2) it has one, but Inhibited_Bolus_macro is TRUE. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -794,7 +794,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs36 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-36"; :>> label = "Patient bolus to square bolus"; }
-        doc /* While in PATIENT BOLUS mode, when Inhibited_PatientBolus_macro = TRUE or the total duration in the current PATIENT BOLUS mode is greater than or equal to Duration_pbolus_prog, the system shall stop the PATIENT BOLUS delivery and transition to SQUARE BOLUS mode if (1) Inhibited_Infusion_macro = FALSE, AND (2) a SQUARE BOLUS is scheduled to be in progress at the time of transition, AND (3) Inhibited_Bolus_macro = FALSE. */
+        doc /* A patient bolus ends when it has run for Duration_pbolus_prog or when Inhibited_PatientBolus_macro becomes TRUE. The pump shall then stop the bolus and go from PATIENT BOLUS to SQUARE BOLUS mode if all of these hold: (1) Inhibited_Infusion_macro is FALSE; (2) the schedule has a square bolus running at that moment; (3) Inhibited_Bolus_macro is FALSE. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -805,7 +805,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs37 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-37"; :>> label = "Basal to pause on inhibit"; }
-        doc /* While in BASAL mode, if Inhibited_Infusion_macro = TRUE, the system shall transition to PAUSE mode. */
+        doc /* The pump shall go from BASAL to PAUSED mode when Inhibited_Infusion_macro is TRUE. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -816,7 +816,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs38 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-38"; :>> label = "Patient bolus to pause on inhibit"; }
-        doc /* While in PATIENT BOLUS mode, the system shall transition to PAUSE mode if Inhibited_PatientBolus_macro = TRUE and Inhibited_Infusion_macro = TRUE. */
+        doc /* The pump shall go from PATIENT BOLUS to PAUSED mode when Inhibited_PatientBolus_macro and Inhibited_Infusion_macro are both TRUE. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -827,7 +827,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs39 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-39"; :>> label = "Square bolus to pause on inhibit"; }
-        doc /* While in SQUARE BOLUS mode, the system shall transition to PAUSE mode if Inhibited_Bolus_macro = TRUE and Inhibited_Infusion_macro = TRUE. */
+        doc /* The pump shall go from SQUARE BOLUS to PAUSED mode when Inhibited_Bolus_macro and Inhibited_Infusion_macro are both TRUE. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -840,7 +840,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs40 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-40"; :>> label = "Basal delivery rate"; }
-        doc /* While in BASAL mode, the system shall deliver the drug at a flow rate FlowRate_basal_prog with a variation up to Tolerance_Max_const. */
+        doc /* The flow in BASAL mode shall be FlowRate_basal_prog, give or take at most Tolerance_Max_const. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -851,7 +851,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs41 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-41"; :>> label = "Square bolus delivery rate"; }
-        doc /* While in SQUARE BOLUS mode, the system shall deliver the drug at a flow rate FlowRate_sbolus_prog with a variation up to Tolerance_Max_const. */
+        doc /* The flow in SQUARE BOLUS mode shall be FlowRate_sbolus_prog, give or take at most Tolerance_Max_const. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -862,7 +862,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs42 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-42"; :>> label = "Patient bolus delivery rate"; }
-        doc /* While in PATIENT BOLUS mode, the system shall deliver the drug at a flow rate FlowRate_pbolus_prog with a variation up to Tolerance_Max_const. */
+        doc /* The flow in PATIENT BOLUS mode shall be FlowRate_pbolus_prog, give or take at most Tolerance_Max_const. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -875,7 +875,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs43 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-43"; :>> label = "Paused KVO delivery"; }
-        doc /* While in PAUSED mode, the system shall allow drug infusion at a flow rate FlowRate_kvo_hd with a variation up to Tolerance_Max_const, to keep the vein open when infusion is paused. */
+        doc /* PAUSED mode shall keep the vein open: the pump may still deliver FlowRate_kvo_hd, give or take at most Tolerance_Max_const. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -886,7 +886,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs44 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-44"; :>> label = "Paused time notification"; }
-        doc /* While in PAUSED mode for more than Max_PAUSED_Duration_const, the system shall perform actions as described in REQ 59 for 'PAUSED Time'. */
+        doc /* Once the pump has been in PAUSED mode for longer than Max_PAUSED_Duration_const, it shall carry out the 'PAUSED Time' actions of REQ-CS-59. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -897,7 +897,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs45 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-45"; :>> label = "Paused initiate while inhibited no transition"; }
-        doc /* While in PAUSED mode, when Infusion_initiate_prog and Inhibited_Infusion_macro = TRUE, the system shall not perform any transition. */
+        doc /* Infusion_initiate_prog shall have no effect on the mode in PAUSED mode while Inhibited_Infusion_macro is TRUE. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -908,7 +908,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs46 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-46"; :>> label = "Paused resume to basal"; }
-        doc /* While in PAUSED mode, when Infusion_initiate_prog and Inhibited_Infusion_macro = FALSE, the system shall transition to ON > THERAPY > ACTIVE > BASAL mode. */
+        doc /* Infusion_initiate_prog shall resume therapy from PAUSED mode in BASAL mode (ON > THERAPY > ACTIVE > BASAL) if Inhibited_Infusion_macro is FALSE. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -919,7 +919,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs47 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-47"; :>> label = "Paused inhibit to idle"; }
-        doc /* While in PAUSED mode, when Infusion_inhibit_prog, the system shall transition to ON > IDLE mode and perform actions as described in REQ 59 for 'Infusion Stopped Manually'. */
+        doc /* Infusion_inhibit_prog in PAUSED mode shall end therapy: the pump goes to IDLE mode (ON > IDLE) and carries out the 'Infusion Stopped Manually' actions of REQ-CS-59. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -932,7 +932,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs48 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-48"; :>> label = "Display saved prescription on config"; }
-        doc /* When in ON mode, if DataConfig_prog as described in REQ 8, the system shall display the saved prescription and reservoir initial volume values or their default values (if there are no saved prescription and reservoir initial volume values) in the order listed in §3.1.1 and §3.1.3. */
+        doc /* DataConfig_prog (REQ-CS-08) shall bring up the saved prescription and the starting reservoir volume, or the defaults where nothing is saved. The fields appear in the order of sections 3.1.1 and 3.1.3 of the source. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::usability;
         attribute :>> status = ElementStatusKind::approved;
@@ -943,7 +943,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs49 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-49"; :>> label = "Edit values one at a time"; }
-        doc /* When the prescription and reservoir initial volume data are displayed as described in REQ 48, the system shall allow editing the values one at a time in the order they are displayed. */
+        doc /* The clinician shall be able to change the values shown under REQ-CS-48 one by one, in the order in which they appear. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::usability;
         attribute :>> status = ElementStatusKind::approved;
@@ -954,7 +954,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs50 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-50"; :>> label = "Allow initiate with new values"; }
-        doc /* When the values are modified as described in REQ 49, the system shall allow infusion initiation with the new set of values (Infusion_initiate_prog). */
+        doc /* After an edit under REQ-CS-49, Infusion_initiate_prog shall be accepted for the changed set of values. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::usability;
         attribute :>> status = ElementStatusKind::approved;
@@ -965,7 +965,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs51 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-51"; :>> label = "Validate values on initiate"; }
-        doc /* When Infusion_initiate_prog as described in REQ 50, the system shall validate if all the values are consistent with the conditions specified in their respective Type Condition fields in §3.1.1 and §3.1.3. */
+        doc /* On the Infusion_initiate_prog of REQ-CS-50, the pump shall check each value against the condition that its Type Condition field states in sections 3.1.1 and 3.1.3 of the source. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -976,7 +976,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs52 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-52"; :>> label = "Drug database not reachable"; }
-        doc /* When the system is validating data as described in REQ 51, if the system is unable to access the drug database safe values, the system shall not save the values and perform actions as described in REQ 59 for 'Drug database not reachable'. */
+        doc /* If the safe values of the drug database cannot be reached during the check of REQ-CS-51, the pump shall leave the values unsaved and carry out the 'Drug database not reachable' actions of REQ-CS-59. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -987,7 +987,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs53 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-53"; :>> label = "Drug safe value not present"; }
-        doc /* When the system is validating data as described in REQ 51, if any of the drug database safe values listed in §3.5 is not present, the system shall not perform the validation with respect to that missing field, perform actions as described in REQ 59 for 'Drug safe value not present' and continue validation. */
+        doc /* If the drug database lacks one of the safe values of section 3.5 of the source during the check of REQ-CS-51, the pump shall skip the check for that field only, carry out the 'Drug safe value not present' actions of REQ-CS-59 and go on with the other checks. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -998,7 +998,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs54 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-54"; :>> label = "Save validated prescription"; }
-        doc /* If there are no notifications from REQ 51 and REQ 52, the system shall save the prescription values, clear all the notifications previously generated by REQ 51, REQ 52 and REQ 53 if any, and allow initiate infusion with the new values as described in REQ 9. */
+        doc /* When REQ-CS-51 and REQ-CS-52 raise no notification, the pump shall save the prescription, clear earlier notifications from REQ-CS-51, REQ-CS-52 and REQ-CS-53, and accept a start with the new values under REQ-CS-09. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -1009,7 +1009,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs55 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-55"; :>> label = "Reject invalid prescription"; }
-        doc /* If REQ 51 or REQ 52 had generated a notification, the system shall not save the prescription values, allow the clinician to edit the values of the fields as described in REQ 49 and then repeat steps from REQ 50 until all validations are passed as described in REQ 54. */
+        doc /* When REQ-CS-51 or REQ-CS-52 raises a notification, the prescription shall stay unsaved. The clinician can correct the fields under REQ-CS-49, and the steps from REQ-CS-50 on repeat until every check passes as in REQ-CS-54. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -1020,7 +1020,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs56 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-56"; :>> label = "Remain in mode during config"; }
-        doc /* While data configuration is in progress, the system shall remain in its current mode with the currently active prescription values, until infusion is initiated with the new prescription values as described in REQ 54. */
+        doc /* Data configuration shall not disturb running therapy: the pump keeps its mode and the prescription in force until an infusion starts with the new prescription of REQ-CS-54. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -1031,7 +1031,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs57 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-57"; :>> label = "Config warning notification"; }
-        doc /* When the clinician has attempted to configure the data for more than Config_Warning_Duration_const continuously, the system shall perform actions as described in REQ 59 for 'Config Time'. */
+        doc /* A configuration attempt that goes on without a break for longer than Config_Warning_Duration_const shall trigger the 'Config Time' actions of REQ-CS-59. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::usability;
         attribute :>> status = ElementStatusKind::approved;
@@ -1042,7 +1042,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs58 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-58"; :>> label = "Max config duration clears"; }
-        doc /* When the clinician has attempted to configure the data for more than Max_Config_Duration_const continuously, the system shall clear all unsaved prescription values and shall perform actions as described in REQ 59 for 'Unsaved Configuration Cleared'. */
+        doc /* A configuration attempt that goes on without a break for longer than Max_Config_Duration_const shall be abandoned: the pump discards the unsaved prescription values and carries out the 'Unsaved Configuration Cleared' actions of REQ-CS-59. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::usability;
         attribute :>> status = ElementStatusKind::approved;
@@ -1055,7 +1055,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs59 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-59"; :>> label = "Notification action table"; }
-        doc /* The system shall perform all the actions listed in the notification action table for the respective notification. The table defines, for each of the 20 notifications, its priority (High/Med/Low) and the actions Visual, Audio, Inhibit Infusion, Inhibit Square Bolus, Inhibit Patient Bolus, and Stop Bolus. Notification requirements have higher precedence over all other requirements in the system. */
+        doc /* Each notification shall cause exactly the actions that the notification table assigns to it. For each of the 20 notifications, the table gives a priority (High, Med or Low) and says which of these actions apply: Visual, Audio, Inhibit Infusion, Inhibit Square Bolus, Inhibit Patient Bolus and Stop Bolus. Where another requirement conflicts with a notification requirement, the notification requirement wins. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -1066,7 +1066,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs60 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-60"; :>> label = "Highest priority actions first"; }
-        doc /* When more than one notification having different priorities occurs at the same time, the system shall take actions listed for the highest priority notification. */
+        doc /* Of several notifications that arise together with different priorities, the one with the highest priority shall decide the actions. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -1077,7 +1077,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs61 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-61"; :>> label = "Most restrictive same priority"; }
-        doc /* When more than one notification having same priorities and different set of actions occurs at the same time, the system shall take actions listed for the most restrictive notification. */
+        doc /* Of several notifications that arise together with equal priority but different actions, the most restrictive one shall decide the actions. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -1088,7 +1088,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs62 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-62"; :>> label = "Most restrictive tie break"; }
-        doc /* When more than one notification having same priorities and same set of actions occurs at the same time, the system will take actions for the notification that has the most restrictive actions as listed in REQ 59. */
+        doc /* Of several notifications that arise together with equal priority and equal actions, the pump shall follow the one that REQ-CS-59 lists with the most restrictive actions. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -1099,7 +1099,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs63 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-63"; :>> label = "Escalate to more restrictive"; }
-        doc /* While a low priority or less restrictive notification is in effect and a higher priority or more restrictive same-priority notification occurs, the system shall take actions for the high priority or more restrictive notification as listed in REQ 59. */
+        doc /* A new notification that has a higher priority than the one in effect, or the same priority and stricter actions, shall take over, and the pump shall carry out its actions from REQ-CS-59. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -1110,7 +1110,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs64 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-64"; :>> label = "Low priority listed only"; }
-        doc /* While a high priority notification is in effect and a low priority notification occurs, the system shall only add the notification to the active notification list and shall not take any other actions for the low priority notification. */
+        doc /* A low priority notification that arises while a high priority one is in effect shall join the list of active notifications and have no other effect. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -1121,7 +1121,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs65 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-65"; :>> label = "Cancel notifications one at a time"; }
-        doc /* The system shall allow the clinician to cancel the active notifications, starting from the first in the list, one at a time (Notification_cancel_prog). */
+        doc /* The clinician shall be able to clear active notifications with Notification_cancel_prog, one per command and beginning at the top of the list. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::usability;
         attribute :>> status = ElementStatusKind::approved;
@@ -1132,7 +1132,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs66 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-66"; :>> label = "Cancel clears restrictions"; }
-        doc /* When Notification_cancel_prog for a notification, the system shall cancel and clear the restrictions for that notification: Inhibited_Infusion_macro = FALSE, Inhibited_Bolus_macro = FALSE, Inhibited_PatientBolus_macro = FALSE, and cancel and clear the corresponding audio notification. */
+        doc /* Cancelling a notification with Notification_cancel_prog shall lift its restrictions and end its sound: Inhibited_Infusion_macro, Inhibited_Bolus_macro and Inhibited_PatientBolus_macro all become FALSE. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -1143,7 +1143,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs67 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-67"; :>> label = "Next notification after cancel"; }
-        doc /* When Notification_cancel_prog for a notification, the system takes actions for the next active notification in order of priority and descending order of occurrence. */
+        doc /* After Notification_cancel_prog, the next active notification shall decide the actions. The highest priority comes first and, within one priority, the latest occurrence. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -1156,7 +1156,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs68 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-68"; :>> label = "Display active notifications ordered"; }
-        doc /* The system shall display all active notifications in order of priority and descending order of occurrence (Notification_Visual_output). */
+        doc /* Notification_Visual_output shall show every active notification, sorted by priority and then with the latest occurrence first. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::usability;
         attribute :>> status = ElementStatusKind::approved;
@@ -1167,7 +1167,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs69 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-69"; :>> label = "Display notification name and time"; }
-        doc /* The system shall display the name of all the active notifications and the time of the occurrence. */
+        doc /* The display shall give the name of each active notification and the time at which it occurred. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::usability;
         attribute :>> status = ElementStatusKind::approved;
@@ -1178,7 +1178,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs70 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-70"; :>> label = "Display simultaneous notifications"; }
-        doc /* When more than one notification occurs at the same time, the system shall display all the notifications as per REQ 68. */
+        doc /* Notifications that arise together shall all be shown, sorted as REQ-CS-68 states. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::usability;
         attribute :>> status = ElementStatusKind::approved;
@@ -1189,7 +1189,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs71 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-71"; :>> label = "Remove cancelled notification from list"; }
-        doc /* When Notification_cancel_prog for a notification, the system shall remove the notification from the list and shall display the list of remaining notifications. */
+        doc /* A notification cancelled with Notification_cancel_prog shall disappear from the list, and the display shall show those that remain. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::usability;
         attribute :>> status = ElementStatusKind::approved;
@@ -1202,7 +1202,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs72 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-72"; :>> label = "Audible sound per notification"; }
-        doc /* When each notification occurs that requires an audio alarm as listed in REQ 59, the system shall produce a single audible sound of Audio_level_const, unless the audio is disabled or silenced. */
+        doc /* Every notification for which REQ-CS-59 requires audio shall sound once at Audio_level_const when it occurs, except while the audio is disabled or silenced. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -1213,7 +1213,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs73 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-73"; :>> label = "Audio disable silence enable"; }
-        doc /* The system shall allow the clinician to disable audible alarm, silence the alarm temporarily and enable a disabled or silenced alarm. */
+        doc /* The clinician shall be able to turn the audible alarm off, silence it for a time, and turn it on again from either state. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::usability;
         attribute :>> status = ElementStatusKind::approved;
@@ -1224,7 +1224,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs74 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-74"; :>> label = "No audio while disabled"; }
-        doc /* If Disable_audio_prog = 'PERM' or 'TEMP', the system shall not produce audible alarm until it is enabled (Disable_audio_prog = FALSE). */
+        doc /* While Disable_audio_prog is 'PERM' or 'TEMP', the pump shall stay silent. Sound returns when Disable_audio_prog becomes FALSE. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::usability;
         attribute :>> status = ElementStatusKind::approved;
@@ -1235,7 +1235,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs75 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-75"; :>> label = "Temp silence auto reenable"; }
-        doc /* If Disable_audio_prog = 'TEMP', the system shall automatically enable it (Disable_audio_prog = FALSE) after Audio_Enable_Duration_const minutes. */
+        doc /* Temporary silence shall end by itself: Audio_Enable_Duration_const minutes after Disable_audio_prog was set to 'TEMP', the pump sets it back to FALSE. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -1246,7 +1246,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs76 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-76"; :>> label = "Reannunciate long active notifications"; }
-        doc /* For every notification with audio alarm that is active for more than Audio_Enable_Duration_const minutes, the system shall produce audible sound as described in REQ 72. */
+        doc /* A notification with an audio alarm that stays active for longer than Audio_Enable_Duration_const minutes shall sound again as REQ-CS-72 states. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -1259,7 +1259,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs77 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-77"; :>> label = "Log while on"; }
-        doc /* The system shall log all the operational and error data when the system is in ON mode. */
+        doc /* Throughout ON mode, the pump shall keep a log of all operational data and all errors. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::regulatory;
         attribute :>> status = ElementStatusKind::approved;
@@ -1270,7 +1270,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs78 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-78"; :>> label = "Operational log content"; }
-        doc /* While in ON mode, every Log_Interval_const minutes or when a mode transition occurs, the system shall record the following information in an 'Operational log': (1) date in dd/MM/yy format, (2) time in HH:MM:SS GMT, (3) Patient ID, (4) prescription information, (5) current mode of the system, (6) current flow rate of the system. */
+        doc /* In ON mode, the pump shall add an entry to the 'Operational log' at each mode change and every Log_Interval_const minutes. An entry holds: (1) the date as dd/MM/yy; (2) the time as HH:MM:SS GMT; (3) the patient ID; (4) the prescription; (5) the mode in effect; (6) the flow rate at that moment. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::regulatory;
         attribute :>> status = ElementStatusKind::approved;
@@ -1281,7 +1281,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs79 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-79"; :>> label = "Infusion complete log content"; }
-        doc /* When infusion is completed as per REQ 28, the system shall record the following information in addition to the information listed in REQ 78 in the 'Operational log': (1) total volume infused for that prescription, (2) total duration of infusion for that prescription (total duration in ACTIVE mode). */
+        doc /* The 'Operational log' entry for a completed infusion (REQ-CS-28) shall hold, on top of the data of REQ-CS-78: (1) the whole volume infused under the prescription; (2) the whole time the prescription spent in ACTIVE mode. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::regulatory;
         attribute :>> status = ElementStatusKind::approved;
@@ -1292,7 +1292,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs80 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-80"; :>> label = "Error log content"; }
-        doc /* When any notification condition listed in REQ 59 occurs, the system shall record the following information in an error log: (1) date in dd/MM/yy format, (2) time in HH:MM:SS GMT, (3) notification description, (4) current mode of the system, (5) remaining drug volume. */
+        doc /* Each notification of REQ-CS-59 shall leave an entry in the error log with: (1) the date as dd/MM/yy; (2) the time as HH:MM:SS GMT; (3) what the notification says; (4) the mode in effect; (5) the volume of drug left. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::regulatory;
         attribute :>> status = ElementStatusKind::approved;
@@ -1303,7 +1303,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs81 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-81"; :>> label = "Notification cancel log content"; }
-        doc /* When a notification is cancelled as described in REQ 66, the system shall record the following information in the 'Operational log': (1) date in dd/MM/yy format, (2) time in HH:MM:SS GMT, (3) description of the notification cancelled. */
+        doc /* Each cancellation under REQ-CS-66 shall leave an entry in the 'Operational log' with: (1) the date as dd/MM/yy; (2) the time as HH:MM:SS GMT; (3) what the cancelled notification said. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::regulatory;
         attribute :>> status = ElementStatusKind::approved;
@@ -1316,7 +1316,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs82 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-82"; :>> label = "Authorized clinicians only"; }
-        doc /* The system shall allow only authorized clinicians to configure the system. */
+        doc /* Configuration of the pump shall be open to authorized clinicians and to nobody else. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::cybersecurity;
         attribute :>> status = ElementStatusKind::approved;
@@ -1329,7 +1329,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs83 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-83"; :>> label = "Drop resistance"; }
-        doc /* The system shall be unbreakable if it is dropped on a laminate floor from y m of height with no additional force than gravity. */
+        doc /* The pump shall survive a fall of y m onto a laminate floor unbroken, when gravity is the only force acting on it. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::reliability;
         attribute :>> status = ElementStatusKind::approved;
@@ -1340,7 +1340,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs84 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-84"; :>> label = "Water resistance"; }
-        doc /* The system shall be waterproof to non-acidic liquid of less than x ml on any side of the pump for a maximum of 2 hours. */
+        doc /* The pump shall withstand less than x ml of a non-acidic liquid on any of its sides for up to 2 hours without letting it in. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::reliability;
         attribute :>> status = ElementStatusKind::approved;
@@ -1351,7 +1351,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs85 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-85"; :>> label = "Log retention"; }
-        doc /* The system shall persist the most recent 30 days of error log data and 15 days of operational log data. */
+        doc /* Log entries shall remain available for the latest 30 days in the error log and the latest 15 days in the operational log. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::regulatory;
         attribute :>> status = ElementStatusKind::approved;
@@ -1362,7 +1362,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs86 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-86"; :>> label = "Prescription retention"; }
-        doc /* The system shall persist the last saved prescription data for 15 days. */
+        doc /* The prescription saved last shall remain available for 15 days. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::regulatory;
         attribute :>> status = ElementStatusKind::approved;

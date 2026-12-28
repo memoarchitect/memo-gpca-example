@@ -33,7 +33,7 @@ package memo_examples_gpca_pump_gpca_behavior_modes {
             attribute :>> stateKind = StateKind::mode;
             @MemoIdentity { :>> label = "OFF"; }
             attribute :>> modeKind = "top (default)";
-            doc /* No functionality; the GPCA is turned off. FlowRate_output = 0 (REQ 6). */
+            doc /* The pump is switched off and does nothing. FlowRate_output = 0 (REQ 6). */
             attribute :>> entryCondition = "System_stop_prog commanded while ON (REQ 5); default mode";
             attribute :>> exitCondition = "System_start_prog commanded (REQ 4)";
             @MemoIdentity { :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), §4.1.2"; }
@@ -55,7 +55,7 @@ package memo_examples_gpca_pump_gpca_behavior_modes {
             attribute :>> stateKind = StateKind::mode;
             @MemoIdentity { :>> label = "ON"; }
             attribute :>> modeKind = "operational parent";
-            doc /* Topmost operational mode: prescription configuration (REQ 8), infusion initiation gating (REQ 7, 9), notification (REQ 10) and logging (REQ 11) are available. */
+            doc /* The pump is switched on, and every other operating mode lies inside this one. Prescription configuration (REQ 8), infusion initiation gating (REQ 7, 9), notification (REQ 10) and logging (REQ 11) are available. */
             attribute :>> entryCondition = "System_start_prog from OFF; A.4 variables set to defaults (REQ 4)";
             attribute :>> exitCondition = "System_stop_prog: stop infusion, cancel all notifications (REQ 5)";
             @MemoIdentity { :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), §4.1.3"; }
@@ -113,7 +113,7 @@ package memo_examples_gpca_pump_gpca_behavior_modes {
                     attribute :>> stateKind = StateKind::mode;
                     @MemoIdentity { :>> label = "ON.THERAPY.ACTIVE"; }
                     attribute :>> modeKind = "active parent";
-                    doc /* Actual infusion through BASAL, SQUARE BOLUS or PATIENT BOLUS. Only mode where a patient bolus may be requested (REQ 25). Square boluses are scheduled automatically every Interval_sbolus_prog for Duration_sbolus_prog (REQ 24). Actual_Infusion_Duration_macro accumulates here. */
+                    doc /* Therapy is running, in one of the modes BASAL, SQUARE BOLUS and PATIENT BOLUS. Only mode where a patient bolus may be requested (REQ 25). Square boluses are scheduled automatically every Interval_sbolus_prog for Duration_sbolus_prog (REQ 24). Actual_Infusion_Duration_macro accumulates here. */
                     attribute :>> entryCondition = "infusion initiated (REQ 12) or resumed (REQ 46)";
                     attribute :>> exitCondition = "infusion complete (REQ 28); PAUSED via REQ 29/30/37-39";
                     @MemoIdentity { :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), §4.1.6"; }
@@ -134,7 +134,7 @@ package memo_examples_gpca_pump_gpca_behavior_modes {
                         attribute :>> stateKind = StateKind::mode;
                         @MemoIdentity { :>> label = "ON.THERAPY.ACTIVE.SQUARE_BOLUS"; }
                         attribute :>> modeKind = "active-square-bolus (auto-scheduled)";
-                        doc /* Prescribed extra delivery at FlowRate_sbolus_prog within Tolerance_Max_const (REQ 41). Auto-initiates at the prescribed frequency and ends after the prescribed duration — no external trigger (§4.1.8, REQ 24). FlowRate_Mode_macro = FlowRate_sbolus_prog. */
+                        doc /* Prescribed extra delivery at FlowRate_sbolus_prog within Tolerance_Max_const (REQ 41). The pump starts it on schedule and stops it by itself — no external trigger (§4.1.8, REQ 24). FlowRate_Mode_macro = FlowRate_sbolus_prog. */
                         attribute :>> entryCondition = "scheduled start per REQ 24 with REQ 31 guards; patient bolus end with square scheduled (REQ 36)";
                         attribute :>> exitCondition = "scheduled end or Inhibited_Bolus_macro (REQ 34); patient bolus granted (REQ 33); inhibits (REQ 39)";
                         @MemoIdentity { :>> sourceReference = "CITE-001: CriSys GPCA System Requirements (2013), §4.1.8"; }

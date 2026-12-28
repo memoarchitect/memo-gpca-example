@@ -8,6 +8,8 @@
 // binding and the methodology chain, never authored.
 package memo_examples_gpca_pump_methodology_gpca_profiles {
     private import memo::*;
+    private import memo_methodology_core::*;
+    private import memo_methodology_profiles::*;
     private import ScalarValues::*;
 
 

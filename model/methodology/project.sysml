@@ -5,6 +5,7 @@
 // participates in the choice.
 package memo_examples_gpca_pump_project {
     private import memo::*;
+    private import memo_methodology_core::*;
     private import ScalarValues::*;
 
     // The methodology, by the one name the binding needs. What it selects is

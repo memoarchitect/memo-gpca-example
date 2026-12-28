@@ -524,7 +524,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs12 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-12"; :>> label = "Confirmed initiate starts basal"; }
-        doc /* If Inhibited_Infusion_macro is FALSE when the second Infusion_initiate_prog confirms the start (REQ-CS-09), the pump shall set Actual_Infusion_Duration_macro and Actual_Volume_Infused_macro to 0 and enter BASAL mode (ON > THERAPY > ACTIVE > BASAL). */
+        doc /* In ON mode, if Inhibited_Infusion_macro is FALSE when the second Infusion_initiate_prog confirms the start (REQ-CS-09), the pump shall set Actual_Infusion_Duration_macro and Actual_Volume_Infused_macro to 0 and enter BASAL mode (ON > THERAPY > ACTIVE > BASAL). */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -535,7 +535,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs13 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-13"; :>> label = "Confirmed initiate while inhibited pauses"; }
-        doc /* If Inhibited_Infusion_macro is TRUE when the second Infusion_initiate_prog confirms the start (REQ-CS-09), the pump shall set Actual_Infusion_Duration_macro and Actual_Volume_Infused_macro to 0, enter PAUSED mode (ON > THERAPY > PAUSED) and carry out the 'Infusion Inhibited' actions of REQ-CS-59. */
+        doc /* In ON mode, if Inhibited_Infusion_macro is TRUE when the second Infusion_initiate_prog confirms the start (REQ-CS-09), the pump shall set Actual_Infusion_Duration_macro and Actual_Volume_Infused_macro to 0, enter PAUSED mode (ON > THERAPY > PAUSED) and carry out the 'Infusion Inhibited' actions of REQ-CS-59. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::safety;
         attribute :>> status = ElementStatusKind::approved;
@@ -932,7 +932,7 @@ package memo_examples_gpca_pump_gpca_requirements {
     requirement reqCs48 : Requirement {
         attribute :>> requirementType = RequirementTypeKind::system;
         @MemoIdentity { :>> providedId = "REQ-CS-48"; :>> label = "Display saved prescription on config"; }
-        doc /* DataConfig_prog (REQ-CS-08) shall bring up the saved prescription and the starting reservoir volume, or the defaults where nothing is saved. The fields appear in the order of sections 3.1.1 and 3.1.3 of the source. */
+        doc /* In ON mode, DataConfig_prog (REQ-CS-08) shall bring up the saved prescription and the starting reservoir volume, or the defaults where nothing is saved. The fields appear in the order of sections 3.1.1 and 3.1.3 of the source. */
         attribute :>> sourceKind = RequirementSourceKind::sourceDocument;
         attribute :>> concernKind = ConcernKind::usability;
         attribute :>> status = ElementStatusKind::approved;

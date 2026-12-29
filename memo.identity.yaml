@@ -5,6 +5,9 @@
 # Entries for deleted elements are retained so their numbers stay retired.
 
 elements:
+  "memo_examples_gpca_pump_gpca_analysis::BolusErrorPercentCalc":
+    shortId: "FNC-26"
+    uuid: "93a775fd-cbb0-516a-920d-dc39663d2a59"
   "memo_examples_gpca_pump_gpca_analysis::dmFlowCrossCheck":
     shortId: "DTC-1"
     uuid: "4c67b037-1b4d-56cb-af02-05aa4e5c6380"
@@ -86,6 +89,15 @@ elements:
   "memo_examples_gpca_pump_gpca_analysis::mcsMotorPath":
     shortId: "MNM-2"
     uuid: "99ad1d6b-af28-54dd-bca8-70448745adfd"
+  "memo_examples_gpca_pump_gpca_analysis::reqBolusAccuracyEnvelope":
+    shortId: "REQ-101"
+    uuid: "c1da9d93-3f63-5771-935e-7f5157a93879"
+  "memo_examples_gpca_pump_gpca_analysis::reqBolusAccuracyEnvelope::accuracyBound":
+    shortId: "CNS-1"
+    uuid: "d5f7bc2f-3f22-55bc-9078-5acea4e67df0"
+  "memo_examples_gpca_pump_gpca_analysis::reqBolusAccuracyEnvelope::nominalSupplyEnvelope":
+    shortId: "CNS-2"
+    uuid: "056eafef-5303-5002-8c27-f9731ea7d3bb"
   "memo_examples_gpca_pump_gpca_architecture::GpcaPumpSystem":
     shortId: "SYS-34"
     uuid: "e39bcea8-1cbb-5809-ae04-d38e8e4857db"
@@ -2858,6 +2870,18 @@ elements:
   "memo_examples_gpca_pump_gpca_verification::evidenceUsability":
     shortId: "MMX-12"
     uuid: "885ce02b-a42d-5452-95db-2d7e10ae97a4"
+  "memo_examples_gpca_pump_gpca_verification::gpcaAutomatedTestSuite":
+    shortId: "TST-1"
+    uuid: "f71b0810-76de-5185-9a6b-c6ea237eff20"
+  "memo_examples_gpca_pump_gpca_verification::gpcaAutomatedTestSuite::bolusLockoutFaultScenario":
+    shortId: "TST-2"
+    uuid: "88e069c1-48ef-5f4e-bb16-81c4af8ed5da"
+  "memo_examples_gpca_pump_gpca_verification::gpcaAutomatedTestSuite::nominalInfusionScenario":
+    shortId: "TST-3"
+    uuid: "196abd2d-3180-572e-9a8c-3d7ccb27fab5"
+  "memo_examples_gpca_pump_gpca_verification::runBolusLockoutBench01":
+    shortId: "TST-4"
+    uuid: "9e8ca5bc-431c-5848-8f2e-f125362bccc6"
   "memo_examples_gpca_pump_gpca_verification::testProtocolSafetySuite":
     shortId: "MMX-33"
     uuid: "c77de0c6-96c5-523c-9b1e-2f79316230bc"

@@ -41,7 +41,7 @@ Pump Architecture**, alongside the function browser and allocation table.
 
 ## Read the pump books
 
-1. Open this folder in MEMO Architect 1.1.0 or later.
+1. Open this folder in MEMO Architect 1.2.0 or later.
 2. In **Books**, choose **GPCA Pump Architecture**. This book shows the
    system boundary, the clinical workflow, the functions and the
    implementation.
@@ -57,7 +57,8 @@ stays current.
 
 ## Start here
 
-Start with `ucDeliverPcaTherapy` in `model/catalog/gpca_operational.sysml`:
+Start with `ucDeliverPcaTherapy` in
+`model/sos/arch/operational/gpca_operational.sysml`:
 
 1. The use case states the clinical goal.
 2. The workflows `wfPrepareAndStartTherapy`, `wfManageActiveTherapy` and
@@ -79,8 +80,11 @@ The MEMO documentation has a walkthrough and a case study:
 
 | Path | What it is |
 |---|---|
-| `model/catalog/` | The model elements, grouped by concern |
-| `model/catalog/viewpoints/` | Diagram and document views. Each view answers one review question |
+| `model/sos/` | The care setting: the users, the use cases and the clinical workflows |
+| `model/systems/gpca_pump/arch/` | The functions and the logical and hardware architecture |
+| `model/systems/gpca_pump/assurance/` | Requirements, risk, cybersecurity, verification, and the traces between them |
+| `model/systems/gpca_pump/dhf/` | The device records |
+| `model/systems/gpca_pump/viewpoints/` | Diagram and document views. Each view answers one review question |
 | `model/methodology/project.sysml` | The project entry point and the method binding |
 | `methodology/` | The GPCA methodology. It tailors the MEMO default methodology for the prototype, which has no network: no cybersecurity and no SOUP |
 | `dhf/` | Templates for the design history file |
@@ -89,24 +93,26 @@ The MEMO documentation has a walkthrough and a case study:
 
 ## Check the model
 
-1. Install the `memo` command from
-   [`@memoarchitect/tools`](https://www.npmjs.com/package/@memoarchitect/tools).
-2. Run this command in this folder:
+1. In this folder, run `npm install`. It installs the MEMO packages that the
+   model imports, the ontology and the default methodology, and the `memo`
+   command.
+2. Run this command:
 
    ```bash
-   memo validate .
+   npx memo validate .
    ```
 
 3. To open the model in
    [MEMO Architect](https://github.com/memoarchitect/memo-architect), run
-   `memo dev` in this folder.
+   `npx memo dev` in this folder.
 
-Use MEMO 1.0.0 or later for the typed views. MEMO 0.26.2 and earlier also contain this example
-and its methodology in `@memoarchitect/ontology`, and the two copies collide.
+The model needs MEMO 1.2.0 or later. From that version the default methodology is a
+package of its own, which `package.json` lists beside the ontology. A project of
+yours lists its MEMO packages the same way.
 
 ## Run the repository tests
 
-The repository pins MEMO Tools 1.1.0 and MEMO Architect 1.1.0.
+The repository pins the MEMO packages, MEMO Tools and MEMO Architect to 1.2.0.
 
 1. In the repository root, run `npm install`.
 2. Run `npm test`.

@@ -1,0 +1,13 @@
+#:schema https://docs.sensmetry.com/schemas/latest/syside.schema.json
+
+include = [
+    "model",
+    "methodology",
+    "node_modules/@memoarchitect/ontology/src",
+    "node_modules/@memoarchitect/methodology-default/src",
+]
+
+exclude = [
+    ".memo",
+    "_site",
+]

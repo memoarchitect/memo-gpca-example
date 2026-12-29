@@ -5,8 +5,12 @@
   "scripts": {
     "test": "node --test tests/*.test.mjs"
   },
+  "dependencies": {
+    "@memoarchitect/methodology-default": "1.2.0",
+    "@memoarchitect/ontology": "1.2.0"
+  },
   "devDependencies": {
-    "@memoarchitect/architect": "1.1.0",
-    "@memoarchitect/tools": "1.1.0"
+    "@memoarchitect/architect": "1.2.0",
+    "@memoarchitect/tools": "1.2.0"
   }
 }

@@ -112,7 +112,7 @@ yours lists its MEMO packages the same way.
 
 ## Run the repository tests
 
-The repository pins the MEMO packages, MEMO Tools and MEMO Architect to 1.2.0.
+The repository pins the MEMO packages, MEMO Tools and MEMO Architect to 1.2.1.
 
 1. In the repository root, run `npm install`.
 2. Run `npm test`.

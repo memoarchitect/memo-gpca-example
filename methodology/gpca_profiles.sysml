@@ -25,14 +25,14 @@ package memo_examples_gpca_pump_methodology_gpca_profiles {
 
     // The assurance disciplines and the rule packages: rules live in their
     // own packages, so a methodology that names only disciplines selects none.
-    public import memo_core_common::*;
+    public import memo_core_elements::*;
     public import memo_core_enumerations::*;
     public import memo_core_relationships::*;
     public import memo_core_annotations::*;
     public import memo_core_consistency_rules::*;
     public import memo_assurance_requirements::*;
     public import memo_assurance_requirements_needs::*;
-    public import memo_assurance_safety_risk::*;
+    public import memo_assurance_risk::*;
     public import memo_assurance_human_factors::*;
     public import memo_assurance_verification_validation::*;
     public import memo_rules_closure::*;

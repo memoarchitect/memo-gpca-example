@@ -103,14 +103,14 @@ describe('GPCA compiled model, methodology, and views', () => {
             'memo_architecture_implementation_software_interfaces',
             'memo_architecture_operational_context_actors',
             'memo_architecture_implementation_hardware_sensing',
-            'memo_assurance_safety_risk',
+            'memo_assurance_risk',
             'memo_rules_closure',
         ]) {
             assert.equal(isPackageInScope(scope, selected), true, `expected ${selected} in scope`);
         }
         for (const excluded of [
             'memo_assurance_cybersecurity',
-            'memo_assurance_safety_risk_analysis',
+            'memo_assurance_risk_analysis',
             'memo_rules_coverage',
             'memo_rules_lifecycle',
             'memo_examples_gpca_pump_methodology_gpca_profiles',

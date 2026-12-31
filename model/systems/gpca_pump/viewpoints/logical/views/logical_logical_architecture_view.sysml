@@ -16,7 +16,7 @@ package memo_examples_gpca_pump_viewpoints_logical_views_logical_logical_archite
         attribute :>> queryDescription = "The pump's five logical components and the logical connectors between them.";
         part :>> selectionQuery {
             @MemoIdentity { :>> providedId = "QRY-LOG-001"; :>> label = "GPCA_LogicalArchitectureQuery"; }
-            attribute :>> includeElementKinds = ("LogicalComponent", "Interface", "MemoFunction");
+            attribute :>> includeElementKinds = ("LogicalComponent", "MemoInterface", "MemoFunction");
             attribute :>> includeElementIds = ("gpcaPump");
             attribute :>> includeLayers = ("functions", "logical_structure", "interfaces");
             attribute :>> selectionExpression = "product == 'GPCA' and concern contains therapy control";

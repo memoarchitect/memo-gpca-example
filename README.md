@@ -41,7 +41,7 @@ Pump Architecture**, alongside the function browser and allocation table.
 
 ## Read the pump books
 
-1. Open this folder in MEMO Architect 1.2.0 or later.
+1. Open this folder in MEMO Architect 2.0.0 or later.
 2. In **Books**, choose **GPCA Pump Architecture**. This book shows the
    system boundary, the clinical workflow, the functions and the
    implementation.
@@ -93,26 +93,27 @@ The MEMO documentation has a walkthrough and a case study:
 
 ## Check the model
 
-1. In this folder, run `npm install`. It installs the MEMO packages that the
+1. Install [Node.js](https://nodejs.org/) 26 or later.
+2. In this folder, run `npm install`. It installs the MEMO packages that the
    model imports, the ontology and the default methodology, and the `memo`
    command.
-2. Run this command:
+3. Run this command:
 
    ```bash
    npx memo validate .
    ```
 
-3. To open the model in
+4. To open the model in
    [MEMO Architect](https://github.com/memoarchitect/memo-architect), run
    `npx memo dev` in this folder.
 
-The model needs MEMO 1.2.0 or later. From that version the default methodology is a
-package of its own, which `package.json` lists beside the ontology. A project of
+The model needs MEMO 2.0.0 or later. The default methodology is a package of its
+own, which `package.json` lists beside the ontology. A project of
 yours lists its MEMO packages the same way.
 
 ## Run the repository tests
 
-The repository pins the MEMO packages, MEMO Tools and MEMO Architect to 1.2.1.
+The repository pins the MEMO packages, MEMO Tools and MEMO Architect to 2.0.0.
 
 1. In the repository root, run `npm install`.
 2. Run `npm test`.

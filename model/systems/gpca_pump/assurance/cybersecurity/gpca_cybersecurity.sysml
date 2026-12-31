@@ -73,8 +73,8 @@ package memo_examples_gpca_pump_gpca_cybersecurity {
     action tamperedConfigurationScenario : OperativeScenario {
         @MemoIdentity { :>> providedId = "SCN-001"; :>> label = "Tampered therapy configuration scenario"; }
         doc /* An attacker with local access to the maintenance port alters lockout or dose parameters, aiming to bypass safety limits; may enable unsafe therapy delivery or bypass safeguards. */
-        attribute :>> actorDescription = "unauthorized actor with local access to the maintenance port";
-        attribute :>> defaultCategory = ThreatCategoryKind::tampering;
+        attribute actorDescription = "unauthorized actor with local access to the maintenance port";
+        attribute defaultCategory = ThreatCategoryKind::tampering;
     }
 
     item unsafeDoseCyberHazard : CyberHazard {

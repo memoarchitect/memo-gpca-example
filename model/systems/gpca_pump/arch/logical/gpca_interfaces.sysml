@@ -184,7 +184,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddPatientIDProg : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-005"; :>> label = "PatientID_prog"; }
-        doc /* Identifier of the patient in the hospital; provided in the prescription and programmed by the clinician. */
+        doc /* Hospital ID of the patient. It is part of the prescription, and the clinician enters it. */
         attribute :>> semantics = "Cannot be empty; alphanumeric without space.";
         attribute :>> unit = "NA";
         attribute :>> encoding = "String";
@@ -193,7 +193,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddDrugNameProg : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-006"; :>> label = "DrugName_prog"; }
-        doc /* Name of the drug prescribed for infusion. */
+        doc /* Drug that the prescription orders. */
         attribute :>> semantics = "Cannot be empty; entered value must match DrugName_hd in the hospital pharmacy database.";
         attribute :>> unit = "NA";
         attribute :>> encoding = "String";
@@ -202,7 +202,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddDrugConcentrationProg : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-007"; :>> label = "DrugConcentration_prog"; }
-        doc /* Concentration of the drug in the solution prescribed for infusion. */
+        doc /* Strength of the prescribed drug solution. */
         attribute :>> semantics = "Must be between DrugConcentration_lo_hd and DrugConcentration_hi_hd for DrugName_prog in the hospital database.";
         attribute :>> unit = "mg/ml";
         attribute quantity : DrugConcentrationSetting;
@@ -212,7 +212,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddVTBITotalProg : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-008"; :>> label = "VTBI_total_prog"; }
-        doc /* Maximum total volume of the drug solution that can be infused for the prescription. */
+        doc /* Upper limit for the total solution volume infused under the prescription. */
         attribute :>> semantics = "Must be between VTBI_lo_hd and VTBI_hi_hd for DrugName_prog in the hospital database.";
         attribute :>> unit = "ml/hr";
         attribute quantity : InfusionRateSetting;
@@ -222,7 +222,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddDurationTotalProg : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-009"; :>> label = "Duration_total_prog"; }
-        doc /* Prescribed total duration of drug infusion across all delivery modes (BASAL, SQUARE BOLUS, PATIENT BOLUS). */
+        doc /* Length of the whole infusion under the prescription, counting BASAL, SQUARE BOLUS and PATIENT BOLUS delivery. */
         attribute :>> semantics = "Cannot be empty; should be >= 0.";
         attribute :>> unit = "minutes";
         attribute quantity : InfusionDurationSetting;
@@ -232,7 +232,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddFlowRateBasalProg : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-010"; :>> label = "FlowRate_basal_prog"; }
-        doc /* Prescribed rate of flow of drug during BASAL delivery mode; default FlowRate_lo_hd. */
+        doc /* Programmed flow in BASAL mode. The default is FlowRate_lo_hd. */
         attribute :>> semantics = "Between FlowRate_lo_hd and FlowRate_hi_hd for DrugName_prog; should be < VTBI_total_prog / Duration_total_prog.";
         attribute :>> unit = "ml/hr";
         attribute quantity : InfusionRateSetting;
@@ -242,7 +242,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddFlowRateSbolusProg : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-011"; :>> label = "FlowRate_sbolus_prog"; }
-        doc /* Prescribed flow rate of drug during SQUARE bolus delivery. */
+        doc /* Programmed flow in SQUARE BOLUS mode. */
         attribute :>> semantics = ">= 0; if Duration_sbolus_prog or Interval_sbolus_prog > 0, must be between FlowRate_lo_hd and FlowRate_hi_hd.";
         attribute :>> unit = "ml/hr";
         attribute quantity : InfusionRateSetting;
@@ -252,7 +252,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddDurationSbolusProg : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-012"; :>> label = "Duration_sbolus_prog"; }
-        doc /* Maximum duration of a single uninterrupted square bolus delivery. */
+        doc /* Longest time one square bolus may run without a break. */
         attribute :>> semantics = ">= 0; if FlowRate_sbolus_prog or Interval_sbolus_prog > 0, must be < Interval_sbolus_prog and Duration_total_prog.";
         attribute :>> unit = "minutes";
         attribute quantity : InfusionDurationSetting;
@@ -262,7 +262,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddIntervalSbolusProg : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-013"; :>> label = "Interval_sbolus_prog"; }
-        doc /* Minimum interval between two consecutive square bolus initiations; the first square bolus starts Interval_sbolus_prog minutes after infusion initiation. */
+        doc /* Shortest time from the start of one square bolus to the start of the next. The first one starts Interval_sbolus_prog minutes after the infusion does. */
         attribute :>> semantics = ">= 0; if FlowRate_sbolus_prog or Duration_sbolus_prog > 0, must be > Duration_sbolus_prog.";
         attribute :>> unit = "minutes";
         attribute quantity : InfusionDurationSetting;
@@ -272,7 +272,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddFlowRatePbolusProg : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-014"; :>> label = "FlowRate_pbolus_prog"; }
-        doc /* Prescribed flow rate of drug during patient bolus delivery. */
+        doc /* Programmed flow in PATIENT BOLUS mode. */
         attribute :>> semantics = ">= 0; if Duration_pbolus_prog or LockOutPeriod_pbolus_prog > 0, must be between FlowRate_lo_hd and FlowRate_hi_hd.";
         attribute :>> unit = "ml/hr";
         attribute quantity : InfusionRateSetting;
@@ -282,7 +282,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddDurationPbolusProg : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-015"; :>> label = "Duration_pbolus_prog"; }
-        doc /* Maximum duration of a single uninterrupted patient bolus delivery. */
+        doc /* Longest time one patient bolus may run without a break. */
         attribute :>> semantics = ">= 0; if FlowRate_pbolus_prog or LockOutPeriod_pbolus_prog > 0, must be < LockOutPeriod_pbolus_prog and Duration_total_prog.";
         attribute :>> unit = "minutes";
         attribute quantity : InfusionDurationSetting;
@@ -292,7 +292,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddLockOutPeriodPbolusProg : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-016"; :>> label = "LockOutPeriod_pbolus_prog"; }
-        doc /* Minimum interval between two consecutive patient bolus initiations (the lockout period), irrespective of interruption or completion. */
+        doc /* Lockout period: shortest time from the start of one patient bolus to the start of the next, whether the first one was completed or interrupted. */
         attribute :>> semantics = ">= 0; if FlowRate_pbolus_prog or Duration_pbolus_prog > 0, must be > Duration_pbolus_prog.";
         attribute :>> unit = "minutes";
         attribute quantity : InfusionDurationSetting;
@@ -302,7 +302,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddNumberMaxPbolusProg : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-017"; :>> label = "NumberMax_pbolus_prog"; }
-        doc /* Maximum total number of patient boluses that may be initiated during Duration_total_prog. */
+        doc /* Upper limit for the number of patient boluses started within Duration_total_prog. */
         attribute :>> semantics = ">= 0; must be <= NumberMax_pbolus_hd for DrugName_prog in the hospital database.";
         attribute :>> unit = "per hour";
         attribute quantity : BolusFrequencySetting;
@@ -312,7 +312,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddSystemStartProg : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-018"; :>> label = "System_start_prog"; }
-        doc /* Command to start the system. */
+        doc /* Switches the system on. */
         attribute :>> semantics = "Can be commanded only if the system is in OFF mode.";
         attribute :>> unit = "NA";
         attribute :>> encoding = "Boolean event";
@@ -321,7 +321,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddSystemStopProg : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-019"; :>> label = "System_stop_prog"; }
-        doc /* Command to stop the system. */
+        doc /* Switches the system off. */
         attribute :>> semantics = "Can be commanded only if the system is in ON mode.";
         attribute :>> unit = "NA";
         attribute :>> encoding = "Boolean event";
@@ -330,7 +330,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddInfusionInitiateProg : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-020"; :>> label = "Infusion_initiate_prog"; }
-        doc /* Command to initiate infusion of drug. */
+        doc /* Starts the drug infusion. */
         attribute :>> semantics = "Can be commanded only if the system is in ON mode.";
         attribute :>> unit = "NA";
         attribute :>> encoding = "Boolean event";
@@ -339,7 +339,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddInfusionInhibitProg : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-021"; :>> label = "Infusion_inhibit_prog"; }
-        doc /* Command to inhibit infusion of drug. */
+        doc /* Holds the drug infusion. */
         attribute :>> semantics = "Can be commanded only if the system is in ON mode.";
         attribute :>> unit = "NA";
         attribute :>> encoding = "Boolean event";
@@ -348,7 +348,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddSystemSaveProg : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-022"; :>> label = "System_save_prog"; }
-        doc /* Command to save the prescription and reservoir initial volume data. */
+        doc /* Stores the prescription and the starting reservoir volume. */
         attribute :>> semantics = "Can be commanded only if the system is in ON mode.";
         attribute :>> unit = "NA";
         attribute :>> encoding = "Boolean event";
@@ -357,7 +357,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddNotificationCancelProg : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-023"; :>> label = "Notification_cancel_prog"; }
-        doc /* Command to cancel a selected notification. */
+        doc /* Cancels the notification that is selected. */
         attribute :>> semantics = "Can be commanded only in ON mode and if a notification is selected.";
         attribute :>> unit = "NA";
         attribute :>> encoding = "Boolean event";
@@ -366,7 +366,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddDisableAudioProg : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-024"; :>> label = "Disable_audio_prog"; }
-        doc /* Command to disable audio notifications, permanently or temporarily. */
+        doc /* Turns audible notifications off, for a time or for good. */
         attribute :>> semantics = "Default FALSE.";
         attribute :>> unit = "NA";
         attribute :>> encoding = "PERM | TEMP | FALSE";
@@ -375,7 +375,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddEnableAudioProg : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-025"; :>> label = "Enable_audio_prog"; }
-        doc /* Command to enable audio notifications. */
+        doc /* Turns audible notifications on again. */
         attribute :>> semantics = "Can be commanded only if audio is disabled.";
         attribute :>> unit = "NA";
         attribute :>> encoding = "Boolean event";
@@ -384,7 +384,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddDataConfigProg : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-026"; :>> label = "DataConfig_prog"; }
-        doc /* Command to configure prescription data (printed as 'DataCofig_prog' in the source). */
+        doc /* Opens the configuration of the prescription data. The source spells it 'DataCofig_prog' in one place. */
         attribute :>> semantics = "Can be commanded only if the system is in ON mode.";
         attribute :>> unit = "NA";
         attribute :>> encoding = "Boolean event";
@@ -393,7 +393,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddReservoirInitialVolumeProg : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-027"; :>> label = "ReservoirInitialVolume_prog"; }
-        doc /* Initial volume of drug in the reservoir at the time of entering the prescription; read from the reservoir label. */
+        doc /* Drug volume in the reservoir when the prescription is entered, as given on the reservoir label. */
         attribute :>> semantics = "Mandatory; shall be >= X ml (threshold left unspecified in the source draft).";
         attribute :>> unit = "ml";
         attribute quantity : InfusionVolumeSetting;
@@ -403,7 +403,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddBolusRequestProg : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-028"; :>> label = "BolusRequest_prog"; }
-        doc /* Request by the patient to deliver a patient bolus. */
+        doc /* The patient's request for a bolus. */
         attribute :>> semantics = "Can be commanded only if the system is in ACTIVE mode.";
         attribute :>> unit = "NA";
         attribute :>> encoding = "Boolean event";
@@ -412,7 +412,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddFlowRateOutput : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-029"; :>> label = "FlowRate_output"; }
-        doc /* Flow rate of the drug through the hose delivering the drug, measured every X seconds when the system is in ON mode. */
+        doc /* Drug flow in the delivery hose, sampled every X seconds in ON mode. */
         attribute :>> semantics = "None stated.";
         attribute :>> unit = "ml/hr";
         attribute quantity : InfusionRateSetting;
@@ -422,7 +422,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddNotificationVisualOutput : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-030"; :>> label = "Notification_Visual_output"; }
-        doc /* Visual display of the messages of all active notifications in the system. */
+        doc /* On-screen messages of all notifications that are active. */
         attribute :>> semantics = "Messages displayed only when the system is in ON mode.";
         attribute :>> unit = "NA";
         attribute :>> encoding = "List of String";
@@ -431,7 +431,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddNotificationAudioOutput : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-031"; :>> label = "Notification_Audio_output"; }
-        doc /* Audio output for each active notification, in the same order as Notification_Visual_output. */
+        doc /* Sounds of the active notifications, in the sequence of Notification_Visual_output. */
         attribute :>> semantics = "Audio output possible only when the system is in ON mode.";
         attribute :>> unit = "NA";
         attribute :>> encoding = "List of Boolean";
@@ -440,7 +440,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddDrugNameHd : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-032"; :>> label = "DrugName_hd"; }
-        doc /* Name of a drug usable for infusion in the hospital that matches DrugName_prog. */
+        doc /* Drug in the hospital's list that corresponds to DrugName_prog. */
         attribute :>> semantics = "None stated.";
         attribute :>> unit = "NA";
         attribute :>> encoding = "String";
@@ -449,7 +449,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddDrugConcentrationHiHd : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-033"; :>> label = "DrugConcentration_hi_hd"; }
-        doc /* Maximum concentration of the drug in a solution that can safely be used for infusion for DrugName_hd. */
+        doc /* Highest safe strength of a solution of DrugName_hd. */
         attribute :>> semantics = "None stated.";
         attribute :>> unit = "mg/ml";
         attribute quantity : DrugConcentrationSetting;
@@ -459,7 +459,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddDrugConcentrationLoHd : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-034"; :>> label = "DrugConcentration_lo_hd"; }
-        doc /* Minimum concentration of the drug in a solution that can safely be used for infusion for DrugName_hd. */
+        doc /* Lowest safe strength of a solution of DrugName_hd. */
         attribute :>> semantics = "None stated.";
         attribute :>> unit = "mg/ml";
         attribute quantity : DrugConcentrationSetting;
@@ -469,7 +469,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddVTBIHiHd : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-035"; :>> label = "VTBI_hi_hd"; }
-        doc /* Maximum volume of drug that is safe to be infused for DrugName_hd. */
+        doc /* Largest safe infusion volume of DrugName_hd. */
         attribute :>> semantics = "None stated.";
         attribute :>> unit = "ml/hr";
         attribute quantity : InfusionRateSetting;
@@ -479,7 +479,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddVTBILoHd : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-036"; :>> label = "VTBI_lo_hd"; }
-        doc /* Minimum volume of drug that is safe to be infused for DrugName_hd. */
+        doc /* Smallest safe infusion volume of DrugName_hd. */
         attribute :>> semantics = "Mandatory.";
         attribute :>> unit = "ml/hr";
         attribute quantity : InfusionRateSetting;
@@ -489,7 +489,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddFlowRateHiHd : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-037"; :>> label = "FlowRate_hi_hd"; }
-        doc /* Maximum safe flow rate of the drug for DrugName_hd. */
+        doc /* Highest safe flow of DrugName_hd. */
         attribute :>> semantics = "Mandatory.";
         attribute :>> unit = "ml/hr";
         attribute quantity : InfusionRateSetting;
@@ -499,7 +499,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddFlowRateLoHd : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-038"; :>> label = "FlowRate_lo_hd"; }
-        doc /* Minimum safe flow rate of the drug for DrugName_hd. */
+        doc /* Lowest safe flow of DrugName_hd. */
         attribute :>> semantics = "Mandatory.";
         attribute :>> unit = "ml/hr";
         attribute quantity : InfusionRateSetting;
@@ -509,7 +509,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddIntervalPbolusHd : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-039"; :>> label = "Interval_pbolus_hd"; }
-        doc /* Minimum safe interval between two consecutive patient bolus initiations for DrugName_hd. */
+        doc /* Shortest safe time from the start of one patient bolus of DrugName_hd to the start of the next. */
         attribute :>> semantics = "Mandatory.";
         attribute :>> unit = "minutes";
         attribute quantity : InfusionDurationSetting;
@@ -519,7 +519,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddNumberMaxPbolusHd : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-040"; :>> label = "NumberMax_pbolus_hd"; }
-        doc /* Maximum number of patient bolus initiations safe to be self-administered for DrugName_hd. */
+        doc /* Largest safe number of self-administered boluses of DrugName_hd. */
         attribute :>> semantics = "Mandatory.";
         attribute :>> unit = "per hr";
         attribute quantity : BolusFrequencySetting;
@@ -529,7 +529,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddFlowRateKvoHd : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-041"; :>> label = "FlowRate_kvo_hd"; }
-        doc /* Minimum flow rate of DrugName_hd that should be maintained to keep the vein open (KVO); default 0.1. */
+        doc /* Lowest flow of DrugName_hd that still keeps the vein open (KVO). The default is 0.1. */
         attribute :>> semantics = "Mandatory.";
         attribute :>> unit = "ml/hr";
         attribute quantity : KvoRateSetting;
@@ -882,7 +882,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddActualInfusionDurationMacro : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-042"; :>> label = "Actual_Infusion_Duration_macro"; }
-        doc /* Total duration the system has been in ACTIVE mode since infusion was initiated with the current prescription. */
+        doc /* Time spent in ACTIVE mode under the current prescription, counted from the start of the infusion. */
         attribute :>> semantics = "Internal variable; reset to 0 every time infusion is initiated with a new prescription (REQ 12/13).";
         attribute :>> unit = "minutes";
         attribute :>> encoding = "Time";
@@ -891,7 +891,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddActualVolumeInfusedMacro : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-043"; :>> label = "Actual_Volume_Infused_macro"; }
-        doc /* Total volume of drug infused during Actual_Infusion_Duration_macro; drives the infusion-complete condition (REQ 28) and over-infusion VTBI (REQ 20). */
+        doc /* Drug volume delivered within Actual_Infusion_Duration_macro. It decides when the infusion is complete (REQ-CS-28) and when the VTBI is exceeded (REQ-CS-20). */
         attribute :>> semantics = "Internal variable; default 0; reset to 0 on infusion initiation.";
         attribute :>> unit = "ml/hr";
         attribute :>> encoding = "Positive Integer";
@@ -900,7 +900,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddFlowRateModeMacro : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-044"; :>> label = "FlowRate_Mode_macro"; }
-        doc /* Programmed flow rate of the current mode: FlowRate_kvo_hd in PAUSED, FlowRate_basal_prog in BASAL, FlowRate_sbolus_prog in SQUARE BOLUS, FlowRate_pbolus_prog in PATIENT BOLUS (§4.1.5). */
+        doc /* Rate programmed for the mode in effect: FlowRate_kvo_hd for PAUSED, FlowRate_basal_prog for BASAL, FlowRate_sbolus_prog for SQUARE BOLUS and FlowRate_pbolus_prog for PATIENT BOLUS. */
         attribute :>> semantics = "Internal variable; set by the system when entering the respective mode.";
         attribute :>> unit = "ml/hr";
         attribute :>> encoding = "Positive Integer";
@@ -909,7 +909,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddInhibitedInfusionMacro : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-045"; :>> label = "Inhibited_Infusion_macro"; }
-        doc /* TRUE when the notification in effect requires all infusion to be inhibited ('Inhibit Infusion' column of REQ 59); FALSE when that notification is cancelled or the system transitions to OFF. */
+        doc /* TRUE while the notification in effect holds all infusion (Inhibit Infusion in the table of REQ-CS-59). It becomes FALSE when that notification is cancelled or the pump goes to OFF. */
         attribute :>> semantics = "Internal variable set per the REQ 59 action table; drives REQ 30/37 transitions.";
         attribute :>> unit = "-";
         attribute :>> encoding = "Boolean";
@@ -918,7 +918,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddInhibitedBolusMacro : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-046"; :>> label = "Inhibited_Bolus_macro"; }
-        doc /* TRUE when the notification in effect requires square boluses to be inhibited ('Inhibit Square Bolus' column of REQ 59); cleared on cancel or OFF. */
+        doc /* TRUE while the notification in effect holds square boluses (Inhibit Square Bolus in the table of REQ-CS-59). It becomes FALSE on cancellation or in OFF. */
         attribute :>> semantics = "Internal variable set per the REQ 59 action table; drives REQ 31/34/39 guards.";
         attribute :>> unit = "-";
         attribute :>> encoding = "Boolean";
@@ -927,7 +927,7 @@ package memo_examples_gpca_pump_gpca_interfaces {
     item ddInhibitedPatientBolusMacro : InterfaceItem {
         attribute :>> itemKind = InterfaceItemKind::data;
         @MemoIdentity { :>> providedId = "DD-047"; :>> label = "Inhibited_PatientBolus_macro"; }
-        doc /* TRUE when the notification in effect requires PATIENT BOLUS inhibit ('Inhibit Patient Bolus' column of REQ 59); cleared on cancel or OFF. */
+        doc /* TRUE while the notification in effect holds patient boluses (Inhibit Patient Bolus in the table of REQ-CS-59). It becomes FALSE on cancellation or in OFF. */
         attribute :>> semantics = "Internal variable set per the REQ 59 action table; drives REQ 25/35/36/38 guards.";
         attribute :>> unit = "-";
         attribute :>> encoding = "Boolean";

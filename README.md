@@ -130,6 +130,24 @@ get the same result as CI:
    MEMO_TEST_COMPILER=sysml-toolkit MEMO_TOOLCHAIN_COMPILER=sysml-toolkit npm test
    ```
 
-## Licence
+## Sources and license
 
-MIT. See `LICENSE`.
+The model is based on publicly available documents, above all the
+[GPCA project of the University of Minnesota](https://crisys.cs.umn.edu/gpca.shtml):
+
+- [*System Requirements: Generic Patient Controlled Analgesic Infusion (GPCA) System*](https://crisys.cs.umn.edu/downloads/gpca/SystemRequirements.pdf),
+  Anitha Murugesan, Sanjai Rayadurgam and Mats Heimdahl, draft, 2013.
+  `REQ-CS-01` to `REQ-CS-86` cover its requirements number by number.
+- [*GPCA System Architectural Model*, version 2.0](https://crisys.cs.umn.edu/downloads/gpca/AADL.zip):
+  the software structure, data types and contracts.
+- [*Generic Infusion Pump Hazard Analysis and Safety Requirements*](https://repository.upenn.edu/cis_reports/893/),
+  Arney, Jetley, Jones, Lee, Ray, Sokolsky and Zhang, University of
+  Pennsylvania and FDA, 2009: hazards, causes and mitigations.
+
+[`NOTICE.md`](https://github.com/memoarchitect/memo-gpca-example/blob/main/NOTICE.md)
+lists every source. In the model, the `CITE` elements hold the same citations,
+and each element that uses a source names it.
+
+The texts are in MEMO's own words, and no source document or figure is
+included. The authors have not reviewed or endorsed this model. The MIT
+license in `LICENSE` covers the model, not the source documents.
